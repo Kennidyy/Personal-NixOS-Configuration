@@ -43,7 +43,7 @@ The install commands leave the existing hardware file in place.
 
 ```bash
 cd /home/tux/Nixos-Config &&
-  diff -qr /home/tux/nixos-config-backup-XrsFSOr9/nixos /etc/nixos &&
+  diff -qr /home/tux/nixos-config-backup-ameOIvRB/nixos /etc/nixos &&
   sudo install -d -m 0755 /etc/nixos/modules &&
   sudo install -m 0644 modules/*.nix /etc/nixos/modules/ &&
   sudo install -m 0644 flake.nix flake.lock README.md configuration.nix /etc/nixos/
@@ -83,8 +83,9 @@ holder. See the [upstream source and license](https://github.com/nightly-labs/op
 
 ## Recover the original files
 
-The pre-migration backup is at
-`/home/tux/nixos-config-backup-XrsFSOr9/nixos`. If you deployed this Flake,
+The latest pre-deployment backup, including Git and the Nix experimental
+features, is at `/home/tux/nixos-config-backup-ameOIvRB/nixos`. The first
+snapshot is at `/home/tux/nixos-config-backup-XrsFSOr9/nixos`. If you deployed this Flake,
 move the migrated directory aside and restore both original Nix files.
 This restores configuration files without changing the active generation.
 
@@ -92,5 +93,5 @@ This restores configuration files without changing the active generation.
 saved=$(sudo mktemp -d /etc/nixos-migrated-XXXXXXXX) &&
   sudo mv -- /etc/nixos "$saved/" &&
   sudo install -d -m 0755 /etc/nixos &&
-  sudo install -m 0644 /home/tux/nixos-config-backup-XrsFSOr9/nixos/{configuration,hardware-configuration}.nix /etc/nixos/
+  sudo install -m 0644 /home/tux/nixos-config-backup-ameOIvRB/nixos/{configuration,hardware-configuration}.nix /etc/nixos/
 ```
