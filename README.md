@@ -25,6 +25,7 @@ without warranty, under the terms of the MIT License.
 - Fish shell, development tools and desktop applications.
 - Machine-specific hardware and boot configuration isolated from Git.
 - Automated secret scanning, shell script validation and NixOS VM integration testing.
+- SHA-256 integrity verification of tracked repository files.
 - Version-controlled configuration and NixOS generation rollback.
 
 ## Repository structure
@@ -44,6 +45,8 @@ without warranty, under the terms of the MIT License.
 | `config/hypr/hyprland.lua` | Shared Hyprland configuration |
 | `local-hardware/` | Local hardware and boot modules, ignored by Git |
 | `tests/vm-smoke.nix` | NixOS integration test using QEMU/KVM |
+| `SHA256SUMS` | SHA-256 checksums of all other tracked files |
+| `LICENSE` | MIT license for the original repository content |
 
 ## Requirements
 
@@ -146,6 +149,29 @@ The repository ignores common secret file types and the local hardware
 input. Ignoring files does not remove previously committed data from Git
 history or make arbitrary Nix expressions safe to publish. Review staged
 changes before committing.
+
+## SHA-256 integrity verification
+
+From the repository root, verify the recorded checksums:
+
+```sh
+sha256sum --check --strict SHA256SUMS
+```
+
+After intentionally changing tracked files, stage any new files and regenerate
+the manifest before committing. Run this on a working tree containing only
+the changes intended for the commit:
+
+```sh
+git ls-files -z -- ':!SHA256SUMS' | LC_ALL=C sort -z | xargs -0 sha256sum -- > SHA256SUMS
+git add SHA256SUMS
+```
+
+CI verifies both the checksums and the manifest's coverage of tracked files.
+The manifest excludes itself and ignored local hardware configuration. A
+checksum detects changes relative to the recorded digest; it does not
+authenticate the author or protect against an attacker who can also replace
+the manifest. Verify the repository revision through a trusted source.
 
 ## Rollback
 

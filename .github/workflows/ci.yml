@@ -22,6 +22,11 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Verify SHA-256 integrity and manifest coverage
+        run: |
+          sha256sum --check --strict SHA256SUMS
+          git ls-files -z -- ':!SHA256SUMS' | LC_ALL=C sort -z | xargs -0 sha256sum -- | diff -u SHA256SUMS -
+
       - name: Free disk space for the NixOS closure
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
