@@ -1,5 +1,4 @@
-
-{ config, pkgs, ... }:
+{ ... }:
 
 {
   imports = [
@@ -12,6 +11,10 @@
     ./modules/packages.nix
   ];
 
+  nix.settings.experimental-features = [
+    "nix-command"
+    "flakes"
+  ];
+
   system.stateVersion = "26.11";
 }
-
