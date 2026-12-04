@@ -15,6 +15,7 @@ and hardware settings.
 | `users.nix` | Fish, the `tux` account, and group membership |
 | `packages.nix` | System-wide Nixpkgs packages |
 | `openbot.nix` | Official OpenBot package |
+| `codex-chatgpt-web.nix` | Codex Web GPT desktop launcher |
 
 ## Inputs and updates
 
@@ -80,6 +81,15 @@ launcher and `openbot://` URI handler in your home directory when launched.
 OpenBot is source-available under the PolyForm Noncommercial License
 1.0.0. Commercial use requires a separate license from the copyright
 holder. See the [upstream source and license](https://github.com/nightly-labs/openbot).
+
+## Codex ChatGPT Web
+
+After activation, launch **Codex Web GPT** in Fuzzel or run
+`codex-chatgpt-web`. The module pins the upstream Linux x86_64 release
+and its SHA-256. The launcher is an unofficial browser integration.
+Installing its models is a separate step in the launcher that changes
+your user-level Codex configuration. See the
+[upstream setup guide](https://github.com/miuuyy/codex-chatgpt-web/tree/v6.2.1#get-started).
 
 ## Recover the original files
 
