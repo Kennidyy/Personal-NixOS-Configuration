@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, ... }:
 
 {
   services.displayManager.ly.enable = true;
@@ -7,6 +7,37 @@
   programs.hyprland = {
     enable = true;
     withUWSM = true;
+  };
+
+  environment.systemPackages = [ pkgs.bibata-cursors ];
+
+  environment.etc."xdg/hypr/hyprland.lua".source = ../config/hypr/hyprland.lua;
+
+  # Install the versioned configuration for users without an existing config.
+  systemd.user.tmpfiles.rules = [
+    "d %h/.config/hypr 0755 - - -"
+    "L %h/.config/hypr/hyprland.lua - - - - /etc/xdg/hypr/hyprland.lua"
+  ];
+
+  environment.sessionVariables = {
+    XCURSOR_THEME = "Bibata-Original-Classic";
+    XCURSOR_SIZE = "24";
+  };
+
+  programs.dconf = {
+    enable = true;
+    profiles.user.databases = [
+      {
+        settings."org/gnome/desktop/interface" = {
+          cursor-theme = "Bibata-Original-Classic";
+          cursor-size = 24;
+        };
+        locks = [
+          "/org/gnome/desktop/interface/cursor-theme"
+          "/org/gnome/desktop/interface/cursor-size"
+        ];
+      }
+    ];
   };
 
   hardware.bluetooth = {

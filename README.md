@@ -38,25 +38,19 @@ under `modules/` and import it in `configuration.nix`.
 
 ## Deploy, build, activate, and roll back
 
-For the first deployment from this workspace, run the following in Bash.
-The comparison checks that the original files still match the backup.
-The install commands leave the existing hardware file in place.
-
-```bash
-cd /home/tux/Nixos-Config &&
-  diff -qr /home/tux/nixos-config-backup-ameOIvRB/nixos /etc/nixos &&
-  sudo install -d -m 0755 /etc/nixos/modules &&
-  sudo install -m 0644 modules/*.nix /etc/nixos/modules/ &&
-  sudo install -m 0644 flake.nix flake.lock README.md configuration.nix /etc/nixos/
-```
-
-Run the build from a writable directory. The environment flag also works
-before the first activation enables the experimental features system-wide.
+The repository is the source of truth. Build and activate directly from it:
 
 ```sh
-env NIX_CONFIG='extra-experimental-features = nix-command flakes' nixos-rebuild build --flake /etc/nixos#nixos
-sudo env NIX_CONFIG='extra-experimental-features = nix-command flakes' nixos-rebuild switch --flake /etc/nixos#nixos
+cd ~/Nixos-Config
+nixos-rebuild build --flake .#nixos
+sudo nixos-rebuild switch --flake .#nixos
 ```
+
+The desktop module installs the Bibata cursor package and declares the cursor
+settings. The versioned Hyprland Lua file is in `config/hypr/hyprland.lua`.
+On a new installation, user tmpfiles links it through `/etc/xdg/hypr`.
+For the existing checkout, the user configuration links directly to the
+repository so edits can be reviewed and committed.
 
 The second command activates the built configuration. To return to the
 previous system profile generation, use:
