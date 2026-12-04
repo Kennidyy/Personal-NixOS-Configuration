@@ -14,5 +14,6 @@
     thunar
     codex
     git
+    zed-editor
   ];
 }
