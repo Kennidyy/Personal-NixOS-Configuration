@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 {
   services.displayManager.ly.enable = true;
@@ -32,7 +32,7 @@
           color-scheme = "prefer-dark";
           gtk-theme = "Adwaita-dark";
           cursor-theme = "Bibata-Original-Classic";
-          cursor-size = 24;
+          cursor-size = lib.gvariant.mkInt32 24;
         };
         locks = [
           "/org/gnome/desktop/interface/cursor-theme"
