@@ -1,21 +1,5 @@
 { ... }:
-
 {
-  imports = [
-    ./modules/boot.nix
-    ./modules/desktop.nix
-    ./modules/networking.nix
-    ./modules/localization.nix
-    ./modules/users.nix
-    ./modules/packages.nix
-    ./modules/openbot.nix
-    ./modules/codex-chatgpt-web.nix
-  ];
-
-  nix.settings.experimental-features = [
-    "nix-command"
-    "flakes"
-  ];
-
-  system.stateVersion = "26.11";
+  # Compatibility entry point for the existing desktop configuration.
+  imports = [ ./hosts/main ];
 }

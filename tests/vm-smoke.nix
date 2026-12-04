@@ -7,6 +7,7 @@
     imports = [ ../configuration.nix ];
     virtualisation.memorySize = 4096;
     virtualisation.cores = 2;
+    virtualisation.interfaces.enp8s0.vlan = 50;
   };
 
   testScript = ''

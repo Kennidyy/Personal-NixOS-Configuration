@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   build-and-test:
-    name: Secret scan, build and VM smoke test
+    name: Secret scan, build and NixOS VM integration tests
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -51,5 +51,5 @@ jobs:
       - name: Validate shell scripts
         run: nix shell --inputs-from . nixpkgs#shellcheck -c shellcheck scripts/*.sh
 
-      - name: Build NixOS and boot the VM
+      - name: Build NixOS and boot desktop and direct-link VMs
         run: nix flake check --no-write-lock-file --print-build-logs

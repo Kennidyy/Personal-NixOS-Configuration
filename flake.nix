@@ -1,5 +1,5 @@
 {
-  description = "Portable NixOS configuration";
+  description = "Shared NixOS configuration for main and secondary PCs";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
@@ -18,24 +18,34 @@
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
       specialArgs = { inherit openbot delta; };
-      hasHardware = builtins.pathExists (hardware + "/hardware-configuration.nix")
-        && builtins.pathExists (hardware + "/boot-configuration.nix");
+      hasHardware = path: builtins.pathExists (path + "/hardware-configuration.nix")
+        && builtins.pathExists (path + "/boot-configuration.nix");
+      mkHost = host: path: nixpkgs.lib.nixosSystem {
+        inherit system specialArgs;
+        modules = [
+          host
+          (path + "/hardware-configuration.nix")
+          (path + "/boot-configuration.nix")
+        ] ++ nixpkgs.lib.optional (builtins.pathExists (path + "/access.nix"))
+          (path + "/access.nix");
+      };
     in
     {
-      nixosConfigurations = nixpkgs.lib.optionalAttrs hasHardware {
-        nixos = nixpkgs.lib.nixosSystem {
-          inherit system specialArgs;
-          modules = [
-            ./configuration.nix
-            (hardware + "/hardware-configuration.nix")
-            (hardware + "/boot-configuration.nix")
-          ];
-        };
+      nixosConfigurations = nixpkgs.lib.optionalAttrs (hasHardware hardware) {
+        main = mkHost ./hosts/main hardware;
+        nixos = mkHost ./hosts/main hardware;
+      } // nixpkgs.lib.optionalAttrs (hasHardware (hardware + "/secondary")) {
+        secondary = mkHost ./hosts/secondary (hardware + "/secondary");
       };
 
-      checks.${system}.vm-smoke = pkgs.testers.runNixOSTest {
-        imports = [ ./tests/vm-smoke.nix ];
-        node.specialArgs = specialArgs;
+      checks.${system} = {
+        vm-smoke = pkgs.testers.runNixOSTest {
+          imports = [ ./tests/vm-smoke.nix ];
+          node.specialArgs = specialArgs;
+        };
+        direct-link = pkgs.testers.runNixOSTest {
+          imports = [ ./tests/direct-link.nix ];
+        };
       };
     };
 }
