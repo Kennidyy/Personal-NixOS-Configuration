@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, delta, ... }:
 
 {
   environment.systemPackages = with pkgs; [
@@ -15,5 +15,6 @@
     codex
     git
     zed-editor
+    delta.packages.${pkgs.stdenv.hostPlatform.system}.delta
   ];
 }
