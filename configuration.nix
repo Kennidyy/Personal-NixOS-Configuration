@@ -6,10 +6,8 @@
     ./hardware-configuration.nix
     ./modules/boot.nix
     ./modules/desktop.nix
+    ./modules/networking.nix
   ];
-
-  networking.hostName = "nixos";
-  networking.networkmanager.enable = true;
 
   time.timeZone = "America/Sao_Paulo";
 
