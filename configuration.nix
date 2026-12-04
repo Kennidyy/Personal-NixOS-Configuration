@@ -9,6 +9,7 @@
     ./modules/localization.nix
     ./modules/users.nix
     ./modules/packages.nix
+    ./modules/openbot.nix
   ];
 
   nix.settings.experimental-features = [

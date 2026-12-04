@@ -16,9 +16,45 @@
         "type": "github"
       }
     },
+    "nixpkgs_2": {
+      "locked": {
+        "lastModified": 1792506237,
+        "narHash": "sha256-Q/8KLB6jNfpaUN1HAedE/u/Et9feE/zYSsutBLKrCFk=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "5adc50831c259f87faeb09ddf930d43597197473",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixpkgs-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "openbot": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_2"
+      },
+      "locked": {
+        "lastModified": 1796405823,
+        "narHash": "sha256-7aRVzp+KTp0mOxMRjezdjIfidtlelFP8E8By9uEAIPU=",
+        "owner": "nightly-labs",
+        "repo": "openbot",
+        "rev": "988cc6f234ca723f39c38ac322f8bc01b4a9e653",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nightly-labs",
+        "ref": "main",
+        "repo": "openbot",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "openbot": "openbot"
       }
     }
   },
