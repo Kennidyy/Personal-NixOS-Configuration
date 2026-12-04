@@ -88,6 +88,8 @@ hl.env("HYPRCURSOR_SIZE", "24")
 hl.config({
     cursor = {
         enable_hyprcursor = false,
+        -- Avoid cursor-plane flickering on hybrid graphics.
+        no_hardware_cursors = 1,
     },
 })
 
