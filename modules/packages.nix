@@ -13,5 +13,6 @@
     hyprpaper
     thunar
     codex
+    git
   ];
 }
