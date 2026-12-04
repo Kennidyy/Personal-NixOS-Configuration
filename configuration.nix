@@ -10,6 +10,7 @@
     ./modules/users.nix
     ./modules/packages.nix
     ./modules/openbot.nix
+    ./modules/codex-chatgpt-web.nix
   ];
 
   nix.settings.experimental-features = [
