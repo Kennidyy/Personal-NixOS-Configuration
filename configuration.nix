@@ -5,6 +5,7 @@
   imports = [
     ./hardware-configuration.nix
     ./modules/boot.nix
+    ./modules/desktop.nix
   ];
 
   networking.hostName = "nixos";
@@ -32,21 +33,6 @@
       "wheel"
     ];
   };
-
-  services.displayManager.ly.enable = true;
-  services.displayManager.defaultSession = "hyprland-uwsm";
-
-  programs.hyprland = {
-    enable = true;
-    withUWSM = true;
-  };
-
-  hardware.bluetooth = {
-    enable = true;
-    powerOnBoot = true;
-  };
-
-  services.blueman.enable = true;
 
   environment.systemPackages = with pkgs; [
     kitty
