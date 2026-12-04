@@ -1,0 +1,50 @@
+name: NixOS CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Secret scan, build and VM smoke test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Free disk space for the NixOS closure
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          df -h /
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32
+        with:
+          enable_kvm: true
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+            system-features = nixos-test benchmark big-parallel kvm
+
+      - name: Verify hardware virtualization
+        run: test -r /dev/kvm && test -w /dev/kvm
+
+      - name: Scan Git history and checkout for credentials
+        run: |
+          nix shell --inputs-from . nixpkgs#gitleaks -c gitleaks git --redact=100 --no-banner --log-opts=--all .
+          nix shell --inputs-from . nixpkgs#gitleaks -c gitleaks dir --redact=100 --no-banner .
+
+      - name: Validate shell scripts
+        run: nix shell --inputs-from . nixpkgs#shellcheck -c shellcheck scripts/*.sh
+
+      - name: Build NixOS and boot the VM
+        run: nix flake check --no-write-lock-file --print-build-logs
