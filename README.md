@@ -1,8 +1,33 @@
-# NixOS configuration
+# Personal NixOS Configuration
 
-Declarative NixOS desktop for x86_64-linux, using a pinned Nixpkgs release,
-Hyprland, Fish, OpenBot, and development tools. Shared settings are versioned;
-filesystem identifiers and boot settings belong to each installation.
+A personal, declarative NixOS desktop configuration for x86_64-linux, built
+around my own computer, hardware, development workflow and desktop preferences.
+It uses Nix Flakes, a pinned Nixpkgs revision, Hyprland, Fish, OpenBot and
+development tools. Shared settings are versioned; filesystem identifiers and
+boot settings belong to each installation.
+
+## Disclaimer
+
+**This repository is designed and maintained for my personal computer. Use it
+at your own risk.**
+
+Anyone who uses, modifies or deploys this configuration assumes responsibility
+for reviewing it and adapting it to their own hardware and requirements.
+Successful installation, hardware compatibility, system stability and data
+integrity are not guaranteed. Back up important data and your existing system
+configuration before making changes. The configuration is provided as is,
+without warranty, under the terms of the MIT License.
+
+## Features
+
+- Declarative NixOS configuration with modular Nix expressions and locked Flake inputs.
+- Hyprland Wayland desktop with dark GTK/Qt appearance and Bibata cursors.
+- Fish shell, development tools and desktop applications.
+- Machine-specific hardware and boot configuration isolated from Git.
+- Automated secret scanning, shell script validation and NixOS VM integration testing.
+- Version-controlled configuration and NixOS generation rollback.
+
+## Repository structure
 
 | Location | Responsibility |
 | --- | --- |
@@ -19,6 +44,14 @@ filesystem identifiers and boot settings belong to each installation.
 | `config/hypr/hyprland.lua` | Shared Hyprland configuration |
 | `local-hardware/` | Local hardware and boot modules, ignored by Git |
 | `tests/vm-smoke.nix` | NixOS integration test using QEMU/KVM |
+
+## Requirements
+
+- An existing x86_64-linux NixOS installation with Git and Nix Flakes enabled.
+- A hardware and boot configuration appropriate for the target machine.
+- Internet access to fetch locked dependencies when they are not cached.
+- Administrative privileges to activate a system generation.
+- KVM access for running the VM integration test locally.
 
 ## Deploy on an installed NixOS machine
 
@@ -98,6 +131,11 @@ and installed executables. It does not validate physical disks, GPU drivers,
 UEFI firmware or graphical application interaction. A physical rebuild
 remains necessary to validate a specific machine's hardware settings.
 
+The VM test boots an isolated NixOS guest and exercises system services and
+installed programs. It provides runtime coverage beyond successful Nix
+evaluation or compilation. It cannot establish compatibility with the
+physical computer's GPU, firmware, storage layout or display setup.
+
 Run the same VM check locally (requires KVM access):
 
 ```sh
@@ -141,3 +179,11 @@ and its SHA-256. The launcher is an unofficial browser integration.
 Installing its models is a separate step in the launcher that changes
 your user-level Codex configuration. See the
 [upstream setup guide](https://github.com/miuuyy/codex-chatgpt-web/tree/v6.2.1#get-started).
+
+## License
+
+The original configuration and documentation in this repository are licensed
+under the [MIT License](LICENSE). Third-party software and assets retain their
+respective upstream licenses, including the OpenBot licensing terms described
+above.
+# Personal-NixOS-Configuration
