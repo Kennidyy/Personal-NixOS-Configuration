@@ -29,6 +29,8 @@
     profiles.user.databases = [
       {
         settings."org/gnome/desktop/interface" = {
+          color-scheme = "prefer-dark";
+          gtk-theme = "Adwaita-dark";
           cursor-theme = "Bibata-Original-Classic";
           cursor-size = 24;
         };
@@ -38,6 +40,12 @@
         ];
       }
     ];
+  };
+
+  qt = {
+    enable = true;
+    platformTheme = "gnome";
+    style = "adwaita-dark";
   };
 
   hardware.bluetooth = {
