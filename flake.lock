@@ -20,6 +20,18 @@
         "type": "github"
       }
     },
+    "hardware": {
+      "flake": false,
+      "locked": {
+        "path": "./hardware",
+        "type": "path"
+      },
+      "original": {
+        "path": "./hardware",
+        "type": "path"
+      },
+      "parent": []
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1796288735,
@@ -74,6 +86,7 @@
     "root": {
       "inputs": {
         "delta": "delta",
+        "hardware": "hardware",
         "nixpkgs": "nixpkgs",
         "openbot": "openbot"
       }

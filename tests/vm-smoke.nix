@@ -1,0 +1,26 @@
+{ ... }:
+
+{
+  name = "nixos-desktop-smoke";
+
+  nodes.machine = {
+    imports = [ ../configuration.nix ];
+    virtualisation.memorySize = 4096;
+    virtualisation.cores = 2;
+  };
+
+  testScript = ''
+    machine.start()
+    machine.wait_for_unit("multi-user.target")
+    machine.wait_for_unit("graphical.target")
+    machine.wait_for_unit("display-manager.service")
+    machine.wait_for_unit("NetworkManager.service")
+    machine.succeed("getent passwd tux | grep -q /fish$")
+    machine.succeed("test -r /etc/xdg/hypr/hyprland.lua")
+    machine.succeed("systemctl start user-runtime-dir@1000.service")
+    machine.succeed("runuser -u tux -- env XDG_RUNTIME_DIR=/run/user/1000 Hyprland --verify-config --config /etc/xdg/hypr/hyprland.lua")
+    machine.succeed("test -d /run/current-system/sw/share/icons/Bibata-Original-Classic")
+    for package in ["Hyprland", "hyprctl", "fish", "kitty", "nvim", "brave", "git", "codex", "zeditor", "delta", "openbot", "codex-chatgpt-web"]:
+        machine.succeed(f"test -x /run/current-system/sw/bin/{package}")
+  '';
+}

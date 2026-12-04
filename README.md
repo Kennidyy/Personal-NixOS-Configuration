@@ -1,65 +1,122 @@
-# NixOS configuration for `nixos`
+# NixOS configuration
 
-`flake.nix` composes the `nixos` host for `x86_64-linux` and passes the
-OpenBot input to its module. `configuration.nix` imports the modules and sets
-`system.stateVersion` and Nix experimental features. The generated
-`hardware-configuration.nix` defines filesystems, the root LUKS mapping, swap,
-and hardware settings.
+Declarative NixOS desktop for x86_64-linux, using a pinned Nixpkgs release,
+Hyprland, Fish, OpenBot, and development tools. Shared settings are versioned;
+filesystem identifiers and boot settings belong to each installation.
 
-| Module | Responsibility |
+| Location | Responsibility |
 | --- | --- |
-| `boot.nix` | systemd-boot, EFI, latest kernel within the pinned release, and swap LUKS mapping |
-| `desktop.nix` | Hyprland with UWSM, Ly, Bluetooth, and Blueman |
-| `networking.nix` | Hostname and NetworkManager |
-| `localization.nix` | Timezone, locale, XKB, and console keymap |
-| `users.nix` | Fish, the `tux` account, and group membership |
-| `packages.nix` | System-wide Nixpkgs packages |
-| `openbot.nix` | Official OpenBot package |
-| `codex-chatgpt-web.nix` | Codex Web GPT desktop launcher |
+| `flake.nix`, `flake.lock` | Pinned inputs, physical host composition and VM test |
+| `configuration.nix` | Shared module imports, Nix features and state version |
+| `modules/boot.nix` | Kernel selection |
+| `modules/desktop.nix` | Hyprland with UWSM, Ly, GTK/Qt themes, cursor and Bluetooth |
+| `modules/networking.nix` | Hostname and NetworkManager |
+| `modules/localization.nix` | Timezone, locale, XKB and console keymap |
+| `modules/users.nix` | Fish, user account and group membership |
+| `modules/packages.nix` | System-wide packages |
+| `modules/openbot.nix` | Official OpenBot package |
+| `modules/codex-chatgpt-web.nix` | Codex Web GPT desktop launcher |
+| `config/hypr/hyprland.lua` | Shared Hyprland configuration |
+| `local-hardware/` | Local hardware and boot modules, ignored by Git |
+| `tests/vm-smoke.nix` | NixOS integration test using QEMU/KVM |
 
-## Inputs and updates
+## Deploy on an installed NixOS machine
 
-Keep `flake.nix` and `flake.lock` together. The host uses the
-`nixos-26.11` branch, initially locked to the running system's Nixpkgs
-revision. OpenBot uses its own upstream Nixpkgs pin and its own allowance
-for the OpenBot package. Edit the lock in a writable checkout and review
-the diff before deploying it. In a Git checkout, add new modules to the
-index so Flake evaluation can see them.
-
-```sh
-nix flake update         # Update all inputs
-nix flake update openbot # Update OpenBot and its dependencies
-nix flake check
-nixos-rebuild build --flake .#nixos
-```
-
-Add Nixpkgs packages to `modules/packages.nix`. To add a module, place it
-under `modules/` and import it in `configuration.nix`.
-
-## Deploy, build, activate, and roll back
-
-The repository is the source of truth. Build and activate directly from it:
+Clone this repository and run the following commands from its root. On a
+fresh checkout, the physical host is deliberately unavailable until local
+hardware is supplied. Enable `nix-command` and `flakes` on the existing
+NixOS system if necessary.
 
 ```sh
-cd ~/Nixos-Config
-nixos-rebuild build --flake .#nixos
-sudo nixos-rebuild switch --flake .#nixos
+./scripts/setup-hardware.sh
+./scripts/rebuild.sh build
+sudo ./scripts/rebuild.sh switch
 ```
 
-The desktop module installs the Bibata cursor package and declares the cursor
-settings. The versioned Hyprland Lua file is in `config/hypr/hyprland.lua`.
-On a new installation, user tmpfiles links it through `/etc/xdg/hypr`.
-For the existing checkout, the user configuration links directly to the
-repository so edits can be reviewed and committed.
+`setup-hardware.sh` copies `/etc/nixos/hardware-configuration.nix` into
+`local-hardware/` and, on UEFI machines, copies the systemd-boot template.
+It refuses to overwrite an existing local configuration. To specify both
+files explicitly (for example, on a BIOS machine or with custom encryption):
 
-The second command activates the built configuration. To return to the
-previous system profile generation, use:
+```sh
+./scripts/setup-hardware.sh /path/to/hardware-configuration.nix /path/to/boot-configuration.nix
+```
+
+If the generated hardware file is missing, use
+`sudo nixos-generate-config --show-hardware-config` on the target machine
+and save its output to a file, then pass that file to the script.
+
+Review **both** local modules before activation. In particular, preserve the
+existing bootloader, encrypted root/swap mappings, filesystem mount options,
+and any custom kernel modules. The UEFI template assumes systemd-boot and
+an EFI system partition; it does not partition disks, configure encryption,
+or migrate an existing bootloader. A legacy BIOS installation requires its
+own boot module. On an existing system, preserve its original
+`system.stateVersion` rather than treating it as a package version; adjust
+the shared setting as appropriate for that installation. Review the user
+account in `modules/users.nix` and set any required login password locally
+with `passwd` after activation.
+
+The rebuild wrapper passes the ignored directory as an explicit non-flake
+input and prevents it from modifying the public lockfile. Direct equivalent:
+
+```sh
+sudo nixos-rebuild switch --flake .#nixos \
+  --override-input hardware "path:$PWD/local-hardware" --no-write-lock-file
+```
+
+Back up local hardware separately. Only hardware/boot configuration belongs
+in that directory. Never place passwords, tokens, private keys or LUKS
+keyfiles in a Nix module or flake input: Nix store contents are readable by
+other local users. Keep secrets in an appropriate external secret store.
+
+The desktop module installs Bibata and declares GTK and Qt appearance. On a
+fresh installation, user tmpfiles links the Hyprland configuration through
+`/etc/xdg/hypr`; an existing checkout may link directly to the versioned
+file. Monitor layout can be adapted to the target machine in that file.
+
+## Updates and verification
+
+Keep `flake.nix` and `flake.lock` together. OpenBot has its own upstream
+Nixpkgs pin. Add Nixpkgs packages to `modules/packages.nix`; import new shared
+modules from `configuration.nix`. Stage new files before Flake evaluation
+because Git-backed flakes only include tracked paths.
+
+```sh
+nix flake update
+nix flake update openbot
+nix flake check --no-write-lock-file --print-build-logs
+./scripts/rebuild.sh build
+```
+
+GitHub Actions runs on every push, pull request, daily at 06:00 UTC, and
+manual dispatch. It scans the full Git history and checkout with Gitleaks,
+checks scripts with ShellCheck, and builds the NixOS configuration as a
+QEMU/KVM VM using the same shared modules. The test checks system startup,
+Ly, NetworkManager, Hyprland configuration, the user shell, cursor assets
+and installed executables. It does not validate physical disks, GPU drivers,
+UEFI firmware or graphical application interaction. A physical rebuild
+remains necessary to validate a specific machine's hardware settings.
+
+Run the same VM check locally (requires KVM access):
+
+```sh
+nix build --no-link --print-build-logs .#checks.x86_64-linux.vm-smoke
+```
+
+The repository ignores common secret file types and the local hardware
+input. Ignoring files does not remove previously committed data from Git
+history or make arbitrary Nix expressions safe to publish. Review staged
+changes before committing.
+
+## Rollback
 
 ```sh
 sudo nixos-rebuild switch --rollback
 ```
 
-You can also select a previous generation in the systemd-boot menu.
+You can also select a previous generation in the boot menu. Keep a separate
+backup of the original `/etc/nixos` files when migrating an existing system.
 
 ## OpenBot
 
@@ -84,18 +141,3 @@ and its SHA-256. The launcher is an unofficial browser integration.
 Installing its models is a separate step in the launcher that changes
 your user-level Codex configuration. See the
 [upstream setup guide](https://github.com/miuuyy/codex-chatgpt-web/tree/v6.2.1#get-started).
-
-## Recover the original files
-
-The latest pre-deployment backup, including Git and the Nix experimental
-features, is at `/home/tux/nixos-config-backup-ameOIvRB/nixos`. The first
-snapshot is at `/home/tux/nixos-config-backup-XrsFSOr9/nixos`. If you deployed this Flake,
-move the migrated directory aside and restore both original Nix files.
-This restores configuration files without changing the active generation.
-
-```sh
-saved=$(sudo mktemp -d /etc/nixos-migrated-XXXXXXXX) &&
-  sudo mv -- /etc/nixos "$saved/" &&
-  sudo install -d -m 0755 /etc/nixos &&
-  sudo install -m 0644 /home/tux/nixos-config-backup-ameOIvRB/nixos/{configuration,hardware-configuration}.nix /etc/nixos/
-```
