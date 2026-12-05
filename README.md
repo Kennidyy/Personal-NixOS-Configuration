@@ -153,3 +153,9 @@ git add SHA256SUMS
 CI checks the manifest and its coverage of tracked files. Ignored local hardware
 and the manifest itself are excluded. Checksums verify content integrity relative
 to the manifest; they do not independently authenticate the author or revision.
+
+## System reference
+
+See [System Reference](SYSTEM-REFERENCE.md) for the hardware inventory,
+installed applications, Krusader helpers, shared infrastructure, desktop
+configuration, repository layout, and outstanding capabilities of both PCs.
