@@ -15,6 +15,9 @@
     extraGroups = [ "networkmanager" "wheel" ];
   };
   nixpkgs.config.allowUnfree = true;
+  systemd.tmpfiles.rules = [
+    "d /home/tuxserver/storage 0700 tuxserver users -"
+  ];
   environment.systemPackages = [
     pkgs.kitty.terminfo
     pkgs.git

@@ -158,6 +158,26 @@ On the main PC, `systemctl --user stop remote-monitor.service` removes the
 virtual display and closes the tunnel. Start the service when the third
 monitor is needed to avoid an unused virtual display.
 
+## Secondary PC storage over Ethernet
+
+The main PC mounts `/home/tuxserver/storage` from the secondary PC at
+`~/Secondary-HDD` using SSHFS and the existing dedicated Ethernet link and SSH
+key. The directory can use the available space on the secondary HDD. Files
+remain on the secondary PC, and its operating system and private files retain
+their existing permissions. No additional firewall ports are needed.
+
+After activating both host configurations, the user service starts at login
+and retries if the secondary PC is unavailable. Manage the mount on the main PC:
+
+```bash
+systemctl --user start secondary-storage.service
+systemctl --user stop secondary-storage.service
+df -h ~/Secondary-HDD
+```
+
+Close applications using the mount before stopping it. The secondary PC must
+be powered on, its encrypted disk unlocked, and the Ethernet link connected.
+
 ## Testing
 
 ### Run the VM tests
