@@ -3,6 +3,8 @@
 {
   name = "nixos-desktop-smoke";
 
+  node.pkgsReadOnly = false;
+
   nodes.machine = {
     imports = [ ../configuration.nix ];
     virtualisation.memorySize = 4096;
