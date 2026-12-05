@@ -132,6 +132,32 @@ The original `/etc/nixos` files are preserved during migration. To roll back,
 use `sudo nixos-rebuild switch --rollback` on the affected machine or select a
 previous system generation at boot.
 
+## Third monitor over Ethernet
+
+The main PC creates a 768x1360 portrait virtual Hyprland output to the right of its
+two physical displays. WayVNC sends this output through a loopback-only SSH
+reverse tunnel over the dedicated Ethernet link. The secondary PC runs a
+fullscreen, view-only TigerVNC client in Sway on HDMI (rotated 270 degrees), with its laptop panel
+disabled. No additional inbound firewall port is required.
+
+After activating the updated main configuration, start the virtual display:
+
+```bash
+systemctl --user start remote-monitor.service
+```
+
+From the secondary PC's local text console, run:
+
+```bash
+nix run path:$HOME/Nixos-Config#remote-monitor-viewer
+```
+
+After activating the secondary configuration, `remote-monitor-viewer` is also
+available directly. Press Super+Shift+E on the secondary to exit the viewer.
+On the main PC, `systemctl --user stop remote-monitor.service` removes the
+virtual display and closes the tunnel. Start the service when the third
+monitor is needed to avoid an unused virtual display.
+
 ## Testing
 
 ### Run the VM tests

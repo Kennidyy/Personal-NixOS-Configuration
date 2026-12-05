@@ -4,6 +4,7 @@
     ../../modules/common.nix
     ./network.nix
     ../../modules/desktop.nix
+    ../../modules/remote-monitor-sender.nix
     ../../modules/users.nix
     ../../modules/packages.nix
     ../../modules/openbot.nix
