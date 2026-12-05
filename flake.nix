@@ -20,15 +20,17 @@
       specialArgs = { inherit openbot delta; };
       hasHardware = path: builtins.pathExists (path + "/hardware-configuration.nix")
         && builtins.pathExists (path + "/boot-configuration.nix");
-      mkHost = host: path: nixpkgs.lib.nixosSystem {
+      mkSystem = host: modules: nixpkgs.lib.nixosSystem {
         inherit system specialArgs;
-        modules = [
-          host
+        modules = [ host ] ++ modules;
+      };
+      mkHost = host: path: mkSystem host (
+        [
           (path + "/hardware-configuration.nix")
           (path + "/boot-configuration.nix")
         ] ++ nixpkgs.lib.optional (builtins.pathExists (path + "/access.nix"))
-          (path + "/access.nix");
-      };
+          (path + "/access.nix")
+      );
     in
     {
       nixosConfigurations = nixpkgs.lib.optionalAttrs (hasHardware hardware) {
@@ -46,6 +48,10 @@
         direct-link = pkgs.testers.runNixOSTest {
           imports = [ ./tests/direct-link.nix ];
         };
+        fresh-install = pkgs.testers.runNixOSTest (import ./tests/fresh-install.nix {
+          inherit mkSystem;
+          inputSources = [ nixpkgs.outPath openbot.outPath openbot.inputs.nixpkgs.outPath delta.outPath ];
+        });
       };
     };
 }

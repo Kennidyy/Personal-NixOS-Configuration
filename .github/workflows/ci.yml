@@ -51,5 +51,5 @@ jobs:
       - name: Validate shell scripts
         run: nix shell --inputs-from . nixpkgs#shellcheck -c shellcheck scripts/*.sh
 
-      - name: Build NixOS and boot desktop and direct-link VMs
+      - name: Build NixOS and test desktop, direct link and clean installs in VMs
         run: nix flake check --no-write-lock-file --print-build-logs

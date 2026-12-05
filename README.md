@@ -33,7 +33,7 @@ users, and desktop configuration independent.
 - `local-hardware/`: existing main hardware and boot modules.
 - `local-hardware/secondary/`: captured secondary hardware, boot and public SSH authorization.
 - `scripts/`: host-aware builds and remote deployment.
-- `tests/`: desktop smoke and two-machine network integration tests.
+- `tests/`: desktop, direct-link and clean-install VM tests.
 
 Both machines use NetworkManager for Wi-Fi. The dedicated Ethernet interface
 is managed by the NixOS static-address service, enabled at boot and during
@@ -43,20 +43,71 @@ are preserved and the secondary's authorized public keys are imported during
 bootstrap. Hardware identifiers are ignored by Git and the private key stays
 in `~/.ssh`, outside the repository and Nix store.
 
+## Reinstall after formatting
+
+1. Install base NixOS using the official installer and log in to the
+   installed system. Create `tux` on the main PC and `tuxserver` on the
+   secondary PC, both with `sudo` access. Keep an internet connection
+   available for the first build.
+2. On each PC, check the Ethernet interface with `ip -br link`. The main
+   PC uses `enp8s0` and the secondary PC uses `enp2s0`. The repository's
+   installer checks these names before preparing the profile.
+3. Clone the same revision on both PCs. To restore from GitHub, the
+   published revision must contain `scripts/install.sh` and
+   `tests/fresh-install.nix`. On freshly formatted drives, let the script
+   generate the `local-hardware/` modules from the installed system.
+
+   ```sh
+   nix-shell -p git --run 'git clone https://github.com/Kennidyy/Personal-NixOS-Configuration.git ~/Nixos-Config && git -C ~/Nixos-Config rev-parse --short HEAD'
+   cd ~/Nixos-Config
+   test -x scripts/install.sh && test -f tests/fresh-install.nix
+   ```
+
+4. On the main PC, prepare the profile as `tux`.
+
+   ```sh
+   ./scripts/install.sh main
+   ```
+
+   When a new SSH identity is needed, the script creates
+   `~/.ssh/id_ed25519_nixos_secondary` and its matching `.pub` file.
+   To reuse an existing identity, restore the private key from your
+   backup to that path with permissions set to `600` before running the
+   script.
+5. Transfer only `id_ed25519_nixos_secondary.pub` to the secondary PC as
+   `~/main.pub`. On the secondary PC, prepare the profile as `tuxserver`
+   and authorize that public key.
+
+   ```sh
+   ./scripts/install.sh secondary --public-key ~/main.pub
+   ```
+
+   To set up the secondary PC without key-based login, omit `--public-key`.
+6. After both commands succeed, reboot each PC from its local console
+   and [test both PCs](#test-both-pcs). The installer builds the selected
+   profile and uses `sudo` to select the generation for the next boot.
+   To build a profile without selecting it for boot, add `--build-only`
+   to its command.
+
+The script uses the installer-generated `hardware-configuration.nix`
+and reads bootloader and LUKS settings from
+`/etc/nixos/configuration.nix`. If the configuration lives elsewhere,
+use `--configuration /path/to/configuration.nix` and keep the generated
+hardware file in the same directory. Declare the boot settings directly
+in that configuration file. Keep custom boot modules and disk recovery
+credentials in your backup.
+
 ## Build and deploy
 
-Run these commands from the main checkout. The existing main hardware files
-are reused; on a fresh main installation, `scripts/setup-hardware.sh` copies
-the generated hardware file and UEFI boot template (or explicit boot module).
-Preserve the original filesystem, bootloader and LUKS settings.
+Run these commands from the main checkout after provisioning.
 
 ```sh
 ./scripts/rebuild.sh main build
 ./scripts/deploy-secondary.sh build
 ```
 
-The secondary deployment script automatically captures the existing hardware,
-boot and public-key configuration on first use, synchronizes the shared source
+The secondary deployment script automatically captures the secondary's hardware,
+boot and public-key declarations on first use, synchronizes the shared source
 and secondary-specific hardware over SSH, and builds on the secondary.
 The default SSH identity is `~/.ssh/id_ed25519_nixos_secondary`; override it
 with `NIXOS_SECONDARY_IDENTITY` if necessary. The secondary receives a source
@@ -81,27 +132,174 @@ The original `/etc/nixos` files are preserved during migration. To roll back,
 use `sudo nixos-rebuild switch --rollback` on the affected machine or select a
 previous system generation at boot.
 
-## Verification and CI
+## Testing
 
-GitHub Actions runs on push, pull request, daily and manual dispatch. It
-scans Git history and source with Gitleaks, checks scripts with ShellCheck,
-and runs both real NixOS QEMU/KVM tests using the pinned inputs.
+### Run the VM tests
+
+Use an `x86_64` Linux system with Nix, Git, internet access, free disk
+space, and access to `/dev/kvm`. The tests use QEMU with virtual disks
+and can run while both PCs are in use. Run the commands below in Bash.
+
+1. On the main PC, check hardware virtualization. The final command
+   should print `KVM OK`. If the device is missing, check the PC's UEFI
+   virtualization settings. If the device exists, check that your user
+   has read and write access to it.
+
+   ```bash
+   uname -m
+   nix --version
+   df -h /nix
+   test -r /dev/kvm && test -w /dev/kvm && echo 'KVM OK'
+   ```
+
+2. To test the current working tree, including uncommitted files, make a
+   temporary copy of the tracked files and untracked files that Git does
+   not ignore. This excludes `local-hardware/`, `.git/`, and ignored
+   files. If you already have a clean checkout of the revision you want
+   to test, run the next commands there.
+
+   ```bash
+   cd ~/Nixos-Config
+   test_checkout=$(mktemp -d)
+   (
+     set -o pipefail
+     git ls-files -z --cached --others --exclude-standard |
+       LC_ALL=C sort -zu |
+       tar --null -T - -cf - |
+       tar -xf - -C "$test_checkout"
+   ) && cd "$test_checkout"
+   ```
+
+3. Verify file integrity and run the full test suite.
+
+   ```bash
+   sha256sum --check --strict SHA256SUMS
+   nix --extra-experimental-features 'nix-command flakes' flake check \
+     --no-write-lock-file --print-build-logs "path:$PWD"
+   ```
+
+   A successful check exits with code `0`. The first build may download
+   dependencies and take several minutes. Nix can reuse cached test
+   results for the same derivation. To select only the reinstall test,
+   run the command below.
+
+   ```bash
+   nix --extra-experimental-features 'nix-command flakes' build \
+     --no-link --print-build-logs "path:$PWD#checks.x86_64-linux.fresh-install"
+   ```
+
+4. To rerun the reinstall test even when a result is cached, run the test
+   driver in a temporary directory.
+
+   ```bash
+   driver=$(nix --extra-experimental-features 'nix-command flakes' build \
+     --no-link --print-out-paths "path:$PWD#checks.x86_64-linux.fresh-install.driver")
+   test_run=$(mktemp -d)
+   (cd "$test_run" && "$driver/bin/nixos-test-driver" --no-interactive)
+   ```
+
+| Check | What it verifies |
+| --- | --- |
+| `vm-smoke` | Main profile startup, display manager startup, Hyprland configuration, and installed programs |
+| `direct-link` | Ethernet IPv4 addresses and routes, ping, key-based SSH, interface-scoped firewall rules, and SSH recovery after reboot |
+| `fresh-install` | Repository clone on two VMs with fresh disks, installation of both profiles, UEFI boot into the installed generations, Ethernet routing, SSH with a restored key, and Kitty terminal support |
+
+### GitHub Actions
+
+After publishing the revision, open **NixOS CI** on the repository's
+[Actions page](https://github.com/Kennidyy/Personal-NixOS-Configuration/actions).
+The workflow runs on pushes, pull requests, and a daily schedule. If you
+have write access, use **Run workflow** and select the branch to start it
+manually. Open the run and check the commit and the result of the
+**Build NixOS and test desktop, direct link and clean installs in VMs**
+step. The job also verifies the SHA-256 manifest, checks the scripts
+with ShellCheck, and scans the source and history for secrets with
+Gitleaks.
+
+### Test both PCs
+
+Start with the read-only checks below while the Ethernet cable is
+connected. Check the generation selected in step 4 before rebooting.
+After reinstalling or scheduling an update for the next boot, reboot
+each PC separately from its local console and repeat the checks.
+
+1. On the main PC, check the route and local address.
+
+   ```sh
+   ip -br -4 addr show dev enp8s0
+   ip route get 192.168.50.2
+   ping -I enp8s0 -c 3 -W 2 192.168.50.2
+   ```
+
+   Expect `192.168.50.1/24`, `dev enp8s0 src 192.168.50.1` in the route,
+   and successful ping replies.
+2. On the secondary PC, check the return route, services, and terminal.
+
+   ```sh
+   ip -br -4 addr show dev enp2s0
+   ip route get 192.168.50.1
+   ping -I enp2s0 -c 3 -W 2 192.168.50.1
+   systemctl is-active network-addresses-enp2s0.service sshd.service
+   env TERM=xterm-kitty infocmp >/dev/null
+   ```
+
+   Expect `192.168.50.2/24`, `dev enp2s0 src 192.168.50.2` in the route,
+   and two lines that say `active`. The Kitty check should exit with
+   code `0`.
+3. Check the SSH host key on the secondary PC's local console.
+
+   ```sh
+   ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+   ```
+
+   Connect from the main PC and compare the fingerprint if SSH prompts
+   you. A clean reinstall generates a new host key. If an old entry
+   prevents you from connecting, verify the new fingerprint on the
+   console before removing the old entry with `ssh-keygen -R 192.168.50.2`.
+
+   ```sh
+   ssh -o HostKeyAlgorithms=ssh-ed25519 -o IdentitiesOnly=yes \
+     -i ~/.ssh/id_ed25519_nixos_secondary tuxserver@192.168.50.2
+   ```
+
+   After saving the host key, verify key-based login without a password
+   prompt.
+
+   ```sh
+   ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes \
+     -i ~/.ssh/id_ed25519_nixos_secondary tuxserver@192.168.50.2 whoami
+   ```
+
+   Expect `tuxserver`.
+4. On **each PC**, compare the booted system with the selected generation
+   before and after rebooting.
+
+   ```sh
+   hostname
+   readlink -f /run/booted-system
+   readlink -f /nix/var/nix/profiles/system
+   ```
+
+   Before rebooting, the second path shows the selected generation. If
+   the paths differ, confirm that the selected generation is the one
+   you intend to boot. After installing the profiles and rebooting,
+   expect `nixos-main` or `nixos-secondary` and matching Nix store paths.
+   Verify disk unlocking if you use LUKS, and check graphical login on
+   the main PC.
+
+If the Ethernet address is missing, check the interface name, the cable,
+and the service log on the affected PC. On the secondary PC, run the
+commands below.
 
 ```sh
-nix flake check --no-write-lock-file --print-build-logs
+ip -br link
+sudo journalctl -b -u network-addresses-enp2s0.service -u sshd.service --no-pager -n 60
 ```
 
-For local uncommitted source changes, run the same checks using
-`nix flake check --no-write-lock-file --print-build-logs path:$PWD`.
-The desktop test verifies system startup, the display manager, NetworkManager,
-Hyprland configuration, user shell, cursor assets and installed programs.
-The network test boots two VMs using the production network settings and
-interface names. It verifies static IPv4, route selection, automatic service
-startup, bidirectional ping and SSH key login, Kitty terminal support,
-firewall isolation from a second network, and SSH recovery after reboot.
-The tests use public Nixpkgs test-only SSH keys in isolated VMs.
-Physical hardware builds are separate from the VM checks and do not replace
-validation of physical boot, disks, GPU, cable and Wi-Fi connectivity.
+On the main PC, the address service is `network-addresses-enp8s0.service`.
+If a new generation fails to start, select the previous generation from
+the boot menu. Verify physical boot, LUKS unlocking, Wi-Fi, and GPU
+operation on the PCs themselves.
 
 ## OpenBot
 

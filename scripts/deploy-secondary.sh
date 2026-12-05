@@ -18,7 +18,7 @@ printf -v remote_shell '%q ' "${ssh_cmd[@]}"
 rsync -a -e "$remote_shell" --relative \
   "$repo/./flake.nix" "$repo/./flake.lock" "$repo/./configuration.nix" \
   "$repo/./hosts" "$repo/./modules" "$repo/./config" "$repo/./tests" \
-  "$repo/./scripts" "$repo/./hardware" "$repo/./README.md" "$repo/./LICENSE" "$repo/./.gitignore" \
+  "$repo/./scripts" "$repo/./hardware" "$repo/./README.md" "$repo/./SYSTEM-REFERENCE.md" "$repo/./LICENSE" "$repo/./.gitignore" \
   "$repo/./.github" "$repo/./AGENTS.md" "$repo/./SHA256SUMS" \
   "$repo/./local-hardware/secondary" "$remote:Nixos-Config/"
 case "$mode" in
