@@ -25,7 +25,7 @@
     git
     zed-editor
     delta.packages.${pkgs.stdenv.hostPlatform.system}.delta
-    krusader
+    (import ./krusader-dark.nix { inherit pkgs; })
 
     # File comparison, batch renaming, editing and KDE integration.
     kdiff3

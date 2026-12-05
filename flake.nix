@@ -33,7 +33,10 @@
       );
     in
     {
-      packages.${system}.remote-monitor-viewer = import ./modules/remote-monitor-viewer.nix { inherit pkgs; };
+      packages.${system} = {
+        remote-monitor-viewer = import ./modules/remote-monitor-viewer.nix { inherit pkgs; };
+        krusader-dark = import ./modules/krusader-dark.nix { inherit pkgs; };
+      };
 
       nixosConfigurations = nixpkgs.lib.optionalAttrs (hasHardware hardware) {
         main = mkHost ./hosts/main hardware;
