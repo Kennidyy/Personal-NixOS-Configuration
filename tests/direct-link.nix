@@ -40,6 +40,8 @@ in
         node.wait_until_succeeds(f"ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -i /tmp/test-key {username}@{peer} whoami | grep -x {username}")
         node.succeed(f"! ip route show default dev {iface} | grep -q .")
     secondary.succeed("TERM=xterm-kitty infocmp >/dev/null")
+    secondary.succeed("getent passwd tuxserver | cut -d: -f7 | grep -E '/fish$'")
+    main.succeed("ssh -o BatchMode=yes -i /tmp/test-key tuxserver@192.168.50.2 'fish --version'")
     main.wait_until_succeeds("ping -c 1 -W 2 192.168.60.2")
     main.fail("timeout 3 bash -c 'echo >/dev/tcp/192.168.60.2/22'")
     secondary.fail("timeout 3 bash -c 'echo >/dev/tcp/192.168.60.1/22'")
