@@ -33,6 +33,8 @@
       );
     in
     {
+      packages.${system}.remote-monitor-viewer = import ./modules/remote-monitor-viewer.nix { inherit pkgs; };
+
       nixosConfigurations = nixpkgs.lib.optionalAttrs (hasHardware hardware) {
         main = mkHost ./hosts/main hardware;
         nixos = mkHost ./hosts/main hardware;

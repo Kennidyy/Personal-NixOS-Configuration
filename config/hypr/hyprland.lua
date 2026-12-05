@@ -13,6 +13,13 @@ hl.monitor({
 })
 
 hl.monitor({
+    output   = "REMOTE-1",
+    mode     = "768x1360@60",
+    position = "4608x0",
+    scale    = 1,
+})
+
+hl.monitor({
     output   = "",
     mode     = "preferred",
     position = "auto",
