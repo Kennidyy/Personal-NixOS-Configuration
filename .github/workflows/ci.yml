@@ -43,13 +43,19 @@ jobs:
       - name: Verify hardware virtualization
         run: test -r /dev/kvm && test -w /dev/kvm
 
+      - name: Prepare tracked flake source
+        run: |
+          flake_source=$(mktemp -d "$RUNNER_TEMP/nixos-flake.XXXXXX")
+          git archive HEAD | tar -xf - -C "$flake_source"
+          echo "FLAKE_SOURCE=path:$flake_source" >> "$GITHUB_ENV"
+
       - name: Scan Git history and checkout for credentials
         run: |
-          nix shell --inputs-from . nixpkgs#gitleaks -c gitleaks git --redact=100 --no-banner --log-opts=--all .
-          nix shell --inputs-from . nixpkgs#gitleaks -c gitleaks dir --redact=100 --no-banner .
+          nix shell --inputs-from "$FLAKE_SOURCE" nixpkgs#gitleaks -c gitleaks git --redact=100 --no-banner --log-opts=--all .
+          nix shell --inputs-from "$FLAKE_SOURCE" nixpkgs#gitleaks -c gitleaks dir --redact=100 --no-banner .
 
       - name: Validate shell scripts
-        run: nix shell --inputs-from . nixpkgs#shellcheck -c shellcheck scripts/*.sh
+        run: nix shell --inputs-from "$FLAKE_SOURCE" nixpkgs#shellcheck -c shellcheck scripts/*.sh
 
       - name: Build NixOS and test desktop, direct link and clean installs in VMs
-        run: nix flake check --no-write-lock-file --print-build-logs
+        run: nix flake check --no-write-lock-file --print-build-logs "$FLAKE_SOURCE"
