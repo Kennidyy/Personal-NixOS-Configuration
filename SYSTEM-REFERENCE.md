@@ -4,6 +4,24 @@ Inventory based on the physical systems and repository inspected on December 4,
 2026. Versions and runtime status are a snapshot, not a continuously updated
 package manifest. Declarative changes awaiting activation are identified below.
 
+## Contents
+
+- [Operating systems and hardware](#1-operating-systems-and-hardware)
+- [Main PC installed applications](#2-main-pc-installed-applications)
+  - [Development](#development)
+  - [Desktop and graphical interface](#desktop-and-graphical-interface)
+  - [Browsing and files](#browsing-and-files)
+  - [Audio and Bluetooth](#audio-and-bluetooth)
+- [Krusader auxiliary packages](#3-krusader-auxiliary-packages)
+  - [Compression and extraction](#compression-and-extraction)
+- [Shared infrastructure](#4-shared-infrastructure)
+- [Hyprland configuration](#5-hyprland-configuration)
+- [Declarative repository](#6-declarative-repository)
+- [Outstanding software and capabilities](#7-outstanding-software-and-capabilities)
+- [Known inconsistencies](#8-known-inconsistencies)
+- [Overall status](#9-overall-status)
+  - [Refreshing the inventory](#refreshing-the-inventory)
+
 ## 1. Operating systems and hardware
 
 | Component | Main PC | Secondary PC |
@@ -21,7 +39,7 @@ package manifest. Declarative changes awaiting activation are identified below.
 | Dedicated Ethernet | 192.168.50.1/24 (enp8s0) | 192.168.50.2/24 (enp2s0) |
 | SSH | Active | Active |
 
-## 2. Main PC — installed applications
+## 2. Main PC installed applications
 
 ### Development
 
@@ -170,45 +188,55 @@ and access configuration are kept in the ignored local-hardware directory.
 
 ```text
 Nixos-Config/
-├── flake.nix
-├── flake.lock
-├── configuration.nix
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+├── .gitignore
 ├── config/
 │   └── hypr/
 │       └── hyprland.lua
+├── flake.nix
+├── flake.lock
+├── configuration.nix
+├── hardware/
+│   ├── README.md
+│   └── uefi-boot.nix
 ├── hosts/
 │   ├── main/
 │   │   ├── default.nix
 │   │   └── network.nix
 │   └── secondary/
 │       └── default.nix
-├── hardware/
-├── local-hardware/
+├── local-hardware/              # Generated locally and ignored by Git
 ├── modules/
 │   ├── boot.nix
+│   ├── codex-chatgpt-web.nix
 │   ├── common.nix
 │   ├── desktop.nix
+│   ├── krusader-dark.nix
 │   ├── localization.nix
 │   ├── networking.nix
-│   ├── packages.nix
-│   ├── users.nix
 │   ├── openbot.nix
-│   └── codex-chatgpt-web.nix
+│   ├── packages.nix
+│   ├── remote-monitor-sender.nix
+│   ├── remote-monitor-viewer.nix
+│   ├── secondary-storage.nix
+│   └── users.nix
 ├── scripts/
+│   ├── bootstrap-secondary.sh
+│   ├── deploy-secondary.sh
 │   ├── install.sh
 │   ├── rebuild.sh
-│   ├── setup-hardware.sh
-│   ├── bootstrap-secondary.sh
-│   └── deploy-secondary.sh
+│   └── setup-hardware.sh
 ├── tests/
-│   ├── vm-smoke.nix
 │   ├── direct-link.nix
-│   └── fresh-install.nix
-├── .github/workflows/ci.yml
-├── SHA256SUMS
+│   ├── fresh-install.nix
+│   └── vm-smoke.nix
 ├── AGENTS.md
-├── SYSTEM-REFERENCE.md
-└── README.md
+├── LICENSE
+├── README.md
+├── SHA256SUMS
+└── SYSTEM-REFERENCE.md
 ```
 
 ## 7. Outstanding software and capabilities
@@ -234,13 +262,13 @@ temporary Nix shells or project-specific development environments.
 | Libvirt CLI | Absent from PATH |
 | Samba | Absent |
 | Syncthing | Absent |
-| WayVNC | Absent |
-| TigerVNC | Absent |
+| WayVNC | Declared by the main host's remote-monitor service; runtime activation not verified |
+| TigerVNC | Declared by the secondary host's remote-monitor viewer; runtime activation not verified |
 | Sunshine | Absent |
 | Moonlight | Absent |
 | Proprietary NVIDIA driver | Not in use |
 | Nouveau driver | In use |
-| Third virtual monitor | Not configured |
+| Third virtual monitor | Declaratively configured; service is started on demand and runtime status was not verified |
 
 ## 8. Known inconsistencies
 
@@ -273,9 +301,12 @@ the declarative system package.
 | Secondary Fish login shell | Declared, awaiting activation |
 
 Package counts include separate documentation and executable outputs.
-Transitive Nix Store dependencies are excluded. The remaining major
-capabilities are the development environment, virtualization tools,
-file server and video streaming to a third monitor.
+Transitive Nix Store dependencies are excluded. The development environment
+and virtualization tools remain the main capabilities absent from the
+inspected profiles. The repository also contains declarative configurations
+for secondary storage over SSHFS and a third monitor over Ethernet. Their
+runtime operation depends on activating the relevant host generations and was
+not verified by this inventory.
 
 ### Refreshing the inventory
 

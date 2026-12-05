@@ -11,6 +11,8 @@ configuration, preserving their hardware and boot settings, and backing up
 important data. Hardware compatibility, system stability and data integrity
 are not guaranteed. See the MIT License for warranty and liability terms.
 
+## Host overview
+
 Single declarative NixOS configuration for two x86_64-linux computers. Both
 hosts share the pinned inputs and common modules while keeping their hardware,
 users, and desktop configuration independent.
@@ -23,6 +25,128 @@ users, and desktop configuration independent.
 | Ethernet | `enp8s0` | `enp2s0` |
 | Address | `192.168.50.1/24` | `192.168.50.2/24` |
 | Desktop | Hyprland / UWSM / Ly | Existing headless configuration |
+
+## Documentation index
+
+Use this index to find operational instructions, machine details, or the source
+file responsible for a system feature. The README explains how to operate and
+maintain the configuration. The System Reference records the inspected machine
+inventory and software state. The hardware reference explains the public
+hardware input and its machine-specific override.
+
+### Start here
+
+- [Disclaimer](#disclaimer) — scope and responsibility for using this
+  machine-specific configuration.
+- [Host overview](#host-overview) — host names, users, network interfaces,
+  addresses, and desktop roles.
+- [Repository layout](#layout) — where host profiles, modules, scripts, tests,
+  and documentation live.
+- [System Reference](SYSTEM-REFERENCE.md) — hardware inventory, installed
+  applications, desktop settings, repository structure, and current status.
+- [Hardware reference](hardware/README.md) — how the public hardware input is
+  replaced by local machine-specific configuration.
+
+### Installation and system lifecycle
+
+- [Reinstall after formatting](#reinstall-after-formatting) — prepare both
+  computers, clone the repository, capture hardware settings, restore SSH
+  access, and install the host profiles.
+- [Build and deploy](#build-and-deploy) — build, dry-build, test, activate, or
+  select a generation for the next boot on either host.
+- [Rollback](#build-and-deploy) — return to a previous generation after a
+  failed activation or boot.
+- [SHA-256 integrity verification](#sha-256-integrity-verification) — verify
+  the tracked source files against the repository checksum manifest.
+
+### Networking, remote display, and shared storage
+
+- [Third monitor over Ethernet](#third-monitor-over-ethernet) — create the
+  virtual Hyprland output, start the WayVNC service, connect from the secondary
+  PC with the Sway/TigerVNC viewer, and stop the session.
+- [Secondary PC storage over Ethernet](#secondary-pc-storage-over-ethernet) —
+  mount and unmount the secondary storage directory with SSHFS.
+- [Direct Ethernet and SSH configuration](modules/networking.nix) — shared
+  NetworkManager, SSH, and firewall behavior. Host-specific addresses and
+  interface names are declared in [the main host](hosts/main/network.nix)
+  and [the secondary host](hosts/secondary/default.nix).
+- [Network and SSH verification](#test-both-pcs) — inspect routes, addresses,
+  connectivity, host keys, and key-based authentication.
+
+### Desktop, applications, and system settings
+
+- [Hyprland configuration](SYSTEM-REFERENCE.md#5-hyprland-configuration) —
+  display settings, scaling, keyboard, workspaces, effects, and the location
+  of the Lua configuration.
+- [Installed applications](SYSTEM-REFERENCE.md#2-main-pc-installed-applications)
+  — development tools, desktop applications, file managers, audio, and
+  Bluetooth components.
+  - [Development tools](SYSTEM-REFERENCE.md#development)
+  - [Desktop and graphical interface](SYSTEM-REFERENCE.md#desktop-and-graphical-interface)
+  - [Browsing and files](SYSTEM-REFERENCE.md#browsing-and-files)
+  - [Audio and Bluetooth](SYSTEM-REFERENCE.md#audio-and-bluetooth)
+- [Krusader auxiliary packages](SYSTEM-REFERENCE.md#3-krusader-auxiliary-packages)
+  — file comparison, KDE integration, archive formats, and checksum tools.
+  - [Compression and extraction formats](SYSTEM-REFERENCE.md#compression-and-extraction)
+- [Shared infrastructure](SYSTEM-REFERENCE.md#4-shared-infrastructure) — Nix,
+  systemd, networking, security, storage, diagnostics, and administration.
+- [Operating systems and hardware](SYSTEM-REFERENCE.md#1-operating-systems-and-hardware)
+  — distribution, kernel, processor, memory, users, encryption, and network
+  interfaces on both computers.
+- [Declarative repository structure](SYSTEM-REFERENCE.md#6-declarative-repository)
+  — how the Flake, host profiles, modules, scripts, hardware inputs, and tests
+  fit together.
+- [OpenBot](#openbot) — package integration, launcher, runtime notes, and
+  licensing.
+- [Codex ChatGPT Web](#codex-chatgpt-web) — launcher, pinned upstream release,
+  and user-level model setup.
+- [Outstanding software and capabilities](SYSTEM-REFERENCE.md#7-outstanding-software-and-capabilities)
+  — tools absent from the inspected profiles and capabilities whose runtime
+  status still needs verification.
+
+### Testing, troubleshooting, and maintenance
+
+- [Run the VM tests](#run-the-vm-tests) — prerequisites, isolated test source,
+  complete test suite, and individual test execution.
+- [GitHub Actions](#github-actions) — CI triggers, build and test job, secret
+  scanning, ShellCheck, and checksum validation.
+- [Test both PCs](#test-both-pcs) — post-install checks for networking, SSH,
+  boot generations, and graphical login.
+- [Known inconsistencies](SYSTEM-REFERENCE.md#8-known-inconsistencies) —
+  recorded differences between the declarative configuration and the
+  inspected active profile.
+- [Overall system status](SYSTEM-REFERENCE.md#9-overall-status) — observed
+  build, activation, network, and test status at the inventory date.
+- [Refresh the system inventory](SYSTEM-REFERENCE.md#refreshing-the-inventory)
+  — commands for collecting updated host and service information.
+- [License](#license) — repository license and third-party licensing notes.
+
+### Source code map
+
+Use this map when the question is about changing a particular behavior.
+
+| Area | Main files | Responsibility |
+| --- | --- | --- |
+| Flake and outputs | [`flake.nix`](flake.nix), [`flake.lock`](flake.lock) | Inputs, pinned dependencies, host outputs, packages, and VM checks |
+| Main compatibility entry point | [`configuration.nix`](configuration.nix) | Imports the main host profile for standard NixOS tooling |
+| Main host | [`hosts/main/default.nix`](hosts/main/default.nix), [`hosts/main/network.nix`](hosts/main/network.nix) | Main profile imports, hostname, and direct-link address |
+| Secondary host | [`hosts/secondary/default.nix`](hosts/secondary/default.nix) | Secondary profile, account, Sway, and remote-monitor viewer package |
+| Shared base | [`modules/common.nix`](modules/common.nix), [`modules/boot.nix`](modules/boot.nix) | Shared module imports, Flake features, and kernel selection |
+| Locale and keyboard | [`modules/localization.nix`](modules/localization.nix) | Time zone, locale, XKB layout, and console keymap |
+| Users | [`modules/users.nix`](modules/users.nix) | Main user account, Fish shell, and user groups |
+| Network and firewall | [`modules/networking.nix`](modules/networking.nix) | Static direct-link addressing, NetworkManager exclusion, SSH, and firewall |
+| Desktop | [`modules/desktop.nix`](modules/desktop.nix), [`config/hypr/hyprland.lua`](config/hypr/hyprland.lua) | Ly, UWSM, Hyprland, themes, Bluetooth, and desktop behavior |
+| Applications and packages | [`modules/packages.nix`](modules/packages.nix), [`modules/krusader-dark.nix`](modules/krusader-dark.nix) | System packages, Krusader integration, and archive utilities |
+| OpenBot and Codex launcher | [`modules/openbot.nix`](modules/openbot.nix), [`modules/codex-chatgpt-web.nix`](modules/codex-chatgpt-web.nix) | Third-party package integration and desktop launchers |
+| Third monitor | [`modules/remote-monitor-sender.nix`](modules/remote-monitor-sender.nix), [`modules/remote-monitor-viewer.nix`](modules/remote-monitor-viewer.nix) | Virtual output, WayVNC, SSH tunnel, Sway, and TigerVNC |
+| Secondary storage | [`modules/secondary-storage.nix`](modules/secondary-storage.nix) | User systemd service and SSHFS mount |
+| Hardware | [`hardware/README.md`](hardware/README.md), [`hardware/uefi-boot.nix`](hardware/uefi-boot.nix), ignored `local-hardware/` | Public hardware input, UEFI boot defaults, and per-machine filesystem, boot, and access declarations |
+| Installation and hardware capture | [`scripts/install.sh`](scripts/install.sh), [`scripts/setup-hardware.sh`](scripts/setup-hardware.sh) | First installation and local hardware preparation |
+| Secondary bootstrap and deployment | [`scripts/bootstrap-secondary.sh`](scripts/bootstrap-secondary.sh), [`scripts/deploy-secondary.sh`](scripts/deploy-secondary.sh) | Capture secondary hardware/access data and deploy its profile over SSH |
+| Rebuild | [`scripts/rebuild.sh`](scripts/rebuild.sh) | Stage the repository and run `nixos-rebuild` for a selected host |
+| VM integration tests | [`tests/vm-smoke.nix`](tests/vm-smoke.nix), [`tests/direct-link.nix`](tests/direct-link.nix), [`tests/fresh-install.nix`](tests/fresh-install.nix) | Desktop startup, direct Ethernet, and clean installation coverage |
+| Continuous integration | [`.github/workflows/ci.yml`](.github/workflows/ci.yml), [`SHA256SUMS`](SHA256SUMS) | Secret scanning, ShellCheck, integrity checks, builds, and VM tests |
+| Repository working rules | [`AGENTS.md`](AGENTS.md) | Documentation and configuration conventions for contributors |
 
 ## Layout
 
