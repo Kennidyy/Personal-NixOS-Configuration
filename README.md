@@ -137,10 +137,10 @@ Use this map when the question is about changing a particular behavior.
 | Home Manager | [`modules/home/default.nix`](modules/home/default.nix), [`modules/home/`](modules/home/) | Main user configuration and user packages |
 | Network and firewall | [`modules/networking.nix`](modules/networking.nix) | Static direct-link addressing, NetworkManager exclusion, SSH, and firewall |
 | Desktop | [`modules/desktop.nix`](modules/desktop.nix), [`config/hypr/hyprland.lua`](config/hypr/hyprland.lua) | Ly, UWSM, Hyprland, themes, Bluetooth, and desktop behavior |
-| Applications and packages | [`modules/packages.nix`](modules/packages.nix), [`modules/krusader-dark.nix`](modules/krusader-dark.nix) | System packages, Krusader integration, and archive utilities |
+| Applications and packages | [`modules/home/packages.nix`](modules/home/packages.nix), [`modules/packages.nix`](modules/packages.nix), [`modules/krusader-dark.nix`](modules/krusader-dark.nix) | System prerequisites, user applications, Krusader integration, and archive utilities |
 | OpenBot and Codex launcher | [`modules/openbot.nix`](modules/openbot.nix), [`modules/codex-chatgpt-web.nix`](modules/codex-chatgpt-web.nix) | Third-party package integration and desktop launchers |
-| Third monitor | [`modules/remote-monitor-sender.nix`](modules/remote-monitor-sender.nix), [`modules/remote-monitor-viewer.nix`](modules/remote-monitor-viewer.nix) | Virtual output, WayVNC, SSH tunnel, Sway, and TigerVNC |
-| Secondary storage | [`modules/secondary-storage.nix`](modules/secondary-storage.nix) | User systemd service and SSHFS mount |
+| Third monitor | [`modules/home/services/remote-monitor.nix`](modules/home/services/remote-monitor.nix), [`modules/remote-monitor-viewer.nix`](modules/remote-monitor-viewer.nix) | Virtual output, WayVNC, SSH tunnel, Sway, and TigerVNC |
+| Secondary storage | [`modules/home/services/secondary-storage.nix`](modules/home/services/secondary-storage.nix) | User systemd service and SSHFS mount |
 | Hardware | [`hardware/README.md`](hardware/README.md), [`hardware/uefi-boot.nix`](hardware/uefi-boot.nix), ignored `local-hardware/` | Public hardware input, UEFI boot defaults, and per-machine filesystem, boot, and access declarations |
 | Installation and hardware capture | [`scripts/install.sh`](scripts/install.sh), [`scripts/setup-hardware.sh`](scripts/setup-hardware.sh) | First installation and local hardware preparation |
 | Secondary bootstrap and deployment | [`scripts/bootstrap-secondary.sh`](scripts/bootstrap-secondary.sh), [`scripts/deploy-secondary.sh`](scripts/deploy-secondary.sh) | Capture secondary hardware/access data and deploy its profile over SSH |
@@ -173,18 +173,20 @@ in `~/.ssh`, outside the repository and Nix store.
 
 The main host integrates Home Manager as a NixOS module, pinned to the
 `release-26.11` branch and sharing the system nixpkgs input. The `tux` user
-receives the versioned Hyprland and Hyprpaper configuration, a Fish greeting
-snippet, and the Delta, Hyprshot, Satty and screenshot packages. The secondary
-host retains its existing configuration.
+receives modular user packages, shell and development tools, desktop
+configuration, appearance, and user services for the remote monitor and SSHFS
+storage. Starship is reserved for future configuration. The secondary host
+retains its existing configuration.
 
 Edit the files under `modules/home/` and `config/hypr/`, then use
 `./scripts/rebuild.sh main build` to validate the integrated configuration.
 The standard NixOS activation also activates Home Manager. Existing regular
 files with conflicting contents are backed up with the `.pre-home-manager`
 suffix. Existing symlinks with different contents require manual review
-before activation. The wallpaper image remains a local user asset at
-`~/.local/share/wallpapers/nix-wallpaper-binary-black_8k.png` and must be
-restored separately on a fresh installation.
+before activation. The wallpaper is versioned under `config/wallpapers/` and
+installed by
+Home Manager at `~/.local/share/wallpapers/nix-wallpaper-binary-black_8k.png`
+on fresh installations.
 
 After activation, verify `systemctl status home-manager-tux.service` and the
 managed links under `~/.config`. If activation fails, inspect the service

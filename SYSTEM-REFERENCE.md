@@ -95,7 +95,7 @@ package manifest. Declarative changes awaiting activation are identified below.
 
 ## 3. Krusader auxiliary packages
 
-Declared in [modules/packages.nix](modules/packages.nix) and successfully
+Declared in [modules/home/packages.nix](modules/home/packages.nix) and successfully
 built. The new main generation had not been activated at inspection time.
 
 | Package | Purpose |
@@ -220,9 +220,8 @@ Nixos-Config/
 │   ├── networking.nix
 │   ├── openbot.nix
 │   ├── packages.nix
-│   ├── remote-monitor-sender.nix
+│   ├── home/                     # Main user modules
 │   ├── remote-monitor-viewer.nix
-│   ├── secondary-storage.nix
 │   └── users.nix
 ├── scripts/
 │   ├── bootstrap-secondary.sh
