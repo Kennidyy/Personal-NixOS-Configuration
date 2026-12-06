@@ -10,7 +10,25 @@
     backupFileExtension = "pre-home-manager";
 
     users.tux = {
-      imports = [ ./fish.nix ./hyprland.nix ./packages.nix ];
+      imports = [
+        ./packages.nix
+        ./shell/fish.nix
+        ./shell/starship.nix
+        ./development/git.nix
+        ./development/neovim.nix
+        ./development/zed.nix
+        ./desktop/hyprland.nix
+        ./desktop/hyprpaper.nix
+        ./desktop/waybar.nix
+        ./desktop/mako.nix
+        ./desktop/fuzzel.nix
+        ./terminal/kitty.nix
+        ./appearance/themes.nix
+        ./appearance/fonts.nix
+        ./appearance/cursor.nix
+        ./services/remote-monitor.nix
+        ./services/secondary-storage.nix
+      ];
       home.stateVersion = "26.11";
     };
   };

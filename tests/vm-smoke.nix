@@ -23,12 +23,15 @@
     machine.succeed("runuser -u tux -- test -r /home/tux/.config/hypr/hyprland.lua")
     machine.succeed("runuser -u tux -- test -r /home/tux/.config/hypr/hyprpaper.conf")
     machine.succeed("runuser -u tux -- test -r /home/tux/.config/fish/conf.d/00-nixos-greeting.fish")
+    machine.succeed("runuser -u tux -- test -r /home/tux/.local/share/wallpapers/nix-wallpaper-binary-black_8k.png")
+    for unit in ["remote-monitor", "remote-monitor-tunnel", "secondary-storage"]:
+        machine.succeed(f"runuser -u tux -- test -r /home/tux/.config/systemd/user/{unit}.service")
     machine.succeed("systemctl start user-runtime-dir@1000.service")
     machine.succeed("runuser -u tux -- env XDG_RUNTIME_DIR=/run/user/1000 Hyprland --verify-config --config /home/tux/.config/hypr/hyprland.lua")
-    machine.succeed("test -d /run/current-system/sw/share/icons/Bibata-Original-Classic")
-    for package in ["Hyprland", "hyprctl", "fish", "kitty", "nvim", "brave", "git", "codex", "zeditor", "openbot", "codex-chatgpt-web"]:
+    machine.succeed("test -d /etc/profiles/per-user/tux/share/icons/Bibata-Original-Classic")
+    for package in ["Hyprland", "hyprctl", "fish", "openbot", "codex-chatgpt-web"]:
         machine.succeed(f"test -x /run/current-system/sw/bin/{package}")
-    for package in ["delta", "hyprshot", "satty", "screenshot"]:
+    for package in ["delta", "hyprshot", "satty", "screenshot", "kitty", "nvim", "brave", "git", "codex", "zeditor", "hyprpaper", "waybar", "mako", "fuzzel", "sshfs"]:
         machine.succeed(f"test -x /etc/profiles/per-user/tux/bin/{package}")
   '';
 }
