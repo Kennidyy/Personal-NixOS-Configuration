@@ -1,4 +1,4 @@
-{ lib, pkgs, delta, ... }:
+{ lib, pkgs, ... }:
 
 {
   # Allow only the non-free archivers required by Krusader.
@@ -20,30 +20,10 @@
     waybar
     wl-clipboard
     hyprpaper
-    hyprshot
-    satty
-    (writeShellApplication {
-      name = "screenshot";
-      runtimeInputs = [ coreutils hyprshot satty wl-clipboard ];
-      text = ''
-        directory="$HOME/Pictures/Screenshots"
-        capture=$(mktemp --suffix=.png)
-        trap 'rm -f -- "$capture"' EXIT
-
-        hyprshot --raw "$@" > "$capture"
-        [[ -s "$capture" ]] || exit 0
-
-        mkdir -p -- "$directory"
-        satty --filename "$capture" \
-          --output-filename "$directory/Screenshot-%Y-%m-%d_%H-%M-%S.png" \
-          --copy-command wl-copy
-      '';
-    })
     thunar
     codex
     git
     zed-editor
-    delta.packages.${pkgs.stdenv.hostPlatform.system}.delta
     (import ./krusader-dark.nix { inherit pkgs; })
 
     # File comparison, batch renaming, editing and KDE integration.
