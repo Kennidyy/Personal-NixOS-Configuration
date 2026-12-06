@@ -258,10 +258,10 @@ previous system generation at boot.
 
 ## Third monitor over Ethernet
 
-The main PC creates a 768x1360 portrait virtual Hyprland output to the right of its
+The main PC creates a 1360x768 landscape virtual Hyprland output to the right of its
 two physical displays. WayVNC sends this output through a loopback-only SSH
 reverse tunnel over the dedicated Ethernet link. The secondary PC runs a
-fullscreen, view-only TigerVNC client in Sway on HDMI (rotated 270 degrees), with its laptop panel
+fullscreen, view-only TigerVNC client in Sway on HDMI (landscape), with its laptop panel
 disabled. No additional inbound firewall port is required.
 
 After activating the updated main configuration, start the virtual display:
