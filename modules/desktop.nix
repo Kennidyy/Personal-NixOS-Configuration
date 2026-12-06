@@ -12,11 +12,13 @@
   environment.systemPackages = [ pkgs.bibata-cursors ];
 
   environment.etc."xdg/hypr/hyprland.lua".source = ../config/hypr/hyprland.lua;
+  environment.etc."xdg/hypr/hyprpaper.conf".source = ../config/hypr/hyprpaper.conf;
 
   # Install the versioned configuration for users without an existing config.
   systemd.user.tmpfiles.rules = [
     "d %h/.config/hypr 0755 - - -"
     "L %h/.config/hypr/hyprland.lua - - - - /etc/xdg/hypr/hyprland.lua"
+    "L %h/.config/hypr/hyprpaper.conf - - - - /etc/xdg/hypr/hyprpaper.conf"
   ];
 
   environment.sessionVariables = {

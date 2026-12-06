@@ -30,6 +30,10 @@ local terminal    = "kitty"
 local fileManager = "dolphin"
 local menu        = "hyprlauncher"
 
+hl.on("hyprland.start", function ()
+    hl.exec_cmd("hyprpaper")
+end)
+
 hl.env("XCURSOR_THEME", "Bibata-Original-Classic")
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
