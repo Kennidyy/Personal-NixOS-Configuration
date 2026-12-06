@@ -134,6 +134,7 @@ Use this map when the question is about changing a particular behavior.
 | Shared base | [`modules/common.nix`](modules/common.nix), [`modules/boot.nix`](modules/boot.nix) | Shared module imports, Flake features, and kernel selection |
 | Locale and keyboard | [`modules/localization.nix`](modules/localization.nix) | Time zone, locale, XKB layout, and console keymap |
 | Users | [`modules/users.nix`](modules/users.nix) | Main user account, Fish shell, and user groups |
+| Home Manager | [`modules/home/default.nix`](modules/home/default.nix), [`modules/home/`](modules/home/) | Main user configuration and user packages |
 | Network and firewall | [`modules/networking.nix`](modules/networking.nix) | Static direct-link addressing, NetworkManager exclusion, SSH, and firewall |
 | Desktop | [`modules/desktop.nix`](modules/desktop.nix), [`config/hypr/hyprland.lua`](config/hypr/hyprland.lua) | Ly, UWSM, Hyprland, themes, Bluetooth, and desktop behavior |
 | Applications and packages | [`modules/packages.nix`](modules/packages.nix), [`modules/krusader-dark.nix`](modules/krusader-dark.nix) | System packages, Krusader integration, and archive utilities |
@@ -153,6 +154,7 @@ Use this map when the question is about changing a particular behavior.
 - `hosts/main/`: desktop, development tools and main network settings.
 - `hosts/secondary/`: secondary system, user, network and Kitty terminfo.
 - `modules/common.nix`: shared kernel, locale, networking and Nix features.
+- `modules/home/`: Home Manager modules for the main user.
 - `modules/networking.nix`: static Ethernet and interface-scoped SSH firewall.
 - `local-hardware/`: existing main hardware and boot modules.
 - `local-hardware/secondary/`: captured secondary hardware, boot and public SSH authorization.
@@ -166,6 +168,29 @@ interface's firewall. Root SSH login is disabled. Existing login passwords
 are preserved and the secondary's authorized public keys are imported during
 bootstrap. Hardware identifiers are ignored by Git and the private key stays
 in `~/.ssh`, outside the repository and Nix store.
+
+## Home Manager
+
+The main host integrates Home Manager as a NixOS module, pinned to the
+`release-26.11` branch and sharing the system nixpkgs input. The `tux` user
+receives the versioned Hyprland and Hyprpaper configuration, a Fish greeting
+snippet, and the Delta, Hyprshot, Satty and screenshot packages. The secondary
+host retains its existing configuration.
+
+Edit the files under `modules/home/` and `config/hypr/`, then use
+`./scripts/rebuild.sh main build` to validate the integrated configuration.
+The standard NixOS activation also activates Home Manager. Existing regular
+files with conflicting contents are backed up with the `.pre-home-manager`
+suffix. Existing symlinks with different contents require manual review
+before activation. The wallpaper image remains a local user asset at
+`~/.local/share/wallpapers/nix-wallpaper-binary-black_8k.png` and must be
+restored separately on a fresh installation.
+
+After activation, verify `systemctl status home-manager-tux.service` and the
+managed links under `~/.config`. If activation fails, inspect the service
+log with `journalctl -u home-manager-tux.service` and restore the previous
+NixOS generation if needed. Review any Home Manager backup files before
+restoring them.
 
 ## Reinstall after formatting
 

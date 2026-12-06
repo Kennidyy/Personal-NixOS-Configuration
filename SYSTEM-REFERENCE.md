@@ -164,6 +164,8 @@ are unavailable in the pinned Nixpkgs revision.
 ## 5. Hyprland configuration
 
 See [config/hypr/hyprland.lua](config/hypr/hyprland.lua).
+The configuration is deployed to the main user by Home Manager; see
+[README.md](README.md#home-manager) for migration and activation details.
 
 | Setting | Value |
 | --- | --- |
