@@ -7,15 +7,27 @@ host=main
 case "${1:-}" in
   main|secondary) host=$1; shift ;;
 esac
-mode=${1:-build}
-if (( $# > 1 )); then
-  echo "Usage: $0 [main|secondary] [build|dry-build|test|boot|switch]" >&2
-  exit 2
+mode=build
+if (( $# > 0 )); then
+  case "$1" in
+    build|dry-build|test|boot|switch) mode=$1; shift ;;
+    *) echo "Usage: $0 [main|secondary] [build|dry-build|test|boot|switch] [--cores N]" >&2; exit 2 ;;
+  esac
 fi
-case "$mode" in
-  build|dry-build|test|boot|switch) ;;
-  *) echo "Unsupported rebuild mode: $mode" >&2; exit 2 ;;
-esac
+cores_args=()
+while (( $# > 0 )); do
+  case "$1" in
+    --cores)
+      if (( $# < 2 )) || [[ ! "$2" =~ ^[0-9]+$ ]]; then
+        echo "--cores requires a non-negative integer" >&2
+        exit 2
+      fi
+      cores_args=(--cores "$2")
+      shift 2
+      ;;
+    *) echo "Unexpected argument: $1" >&2; exit 2 ;;
+  esac
+done
 host_hardware="$hardware"
 if [[ "$host" == secondary ]]; then host_hardware="$hardware/secondary"; fi
 if [[ ! -f "$host_hardware/hardware-configuration.nix" || ! -f "$host_hardware/boot-configuration.nix" ]]; then
@@ -27,7 +39,10 @@ fi
 source=$(mktemp -d)
 trap 'rm -rf -- "$source"' EXIT
 cp -r -- "$repo"/{flake.nix,flake.lock,configuration.nix,hardware,hosts,modules,config,scripts,tests,README.md,SYSTEM-REFERENCE.md,LICENSE,.github,.gitignore,AGENTS.md,SHA256SUMS} "$source/"
+# Put private machine declarations under the staged hardware input so the
+# flake can use its locked local path without an input override.
+cp -r -- "$hardware"/. "$source/hardware/"
 # A stock NixOS installation might not have these features enabled yet.
 export NIX_CONFIG="${NIX_CONFIG:-}"$'\nextra-experimental-features = nix-command flakes'
 nixos-rebuild "$mode" --flake "path:$source#$host" \
-  --override-input hardware "path:$hardware" --no-write-lock-file
+  --no-write-lock-file "${cores_args[@]}"

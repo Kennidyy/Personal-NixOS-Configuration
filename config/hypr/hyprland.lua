@@ -14,9 +14,9 @@ hl.monitor({
 
 hl.monitor({
     output   = "REMOTE-1",
-    mode     = "768x1360@60",
+    mode     = "1360x768@60",
     position = "4608x0",
-    scale    = 1,
+    scale    = 0.8,
 })
 
 hl.monitor({
@@ -27,10 +27,14 @@ hl.monitor({
 })
 
 local terminal    = "kitty"
-local fileManager = "dolphin"
-local menu        = "hyprlauncher"
+local fileManager = "krusader"
+local menu        = "fuzzel"
 
-hl.env("XCURSOR_THEME", "Bibata-Original-Classic")
+hl.on("hyprland.start", function ()
+    hl.exec_cmd("hyprpaper")
+end)
+
+hl.env("XCURSOR_THEME", "Adwaita")
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 
@@ -186,6 +190,10 @@ hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))
 
+hl.bind("Print", hl.dsp.exec_cmd("flameshot gui"))
+hl.bind("SHIFT + Print", hl.dsp.exec_cmd("flameshot full --clipboard"))
+hl.bind("CTRL + Print", hl.dsp.exec_cmd("flameshot screen --clipboard"))
+
 hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
 hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
 hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }))
@@ -239,12 +247,4 @@ hl.window_rule({
     },
 
     no_focus = true,
-})
-
-hl.window_rule({
-    name  = "move-hyprland-run",
-    match = { class = "hyprland-run" },
-
-    move  = "20 monitor_h-120",
-    float = true,
 })

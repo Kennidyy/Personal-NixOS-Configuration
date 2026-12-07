@@ -9,7 +9,7 @@ let
   swayConfig = pkgs.writeText "remote-monitor-sway.conf" ''
     output LVDS-1 disable
     output HDMI-A-1 mode 1360x768
-    output HDMI-A-1 transform 270
+    output HDMI-A-1 transform normal
     output HDMI-A-1 bg #000000 solid_color
     xwayland enable
     default_border none

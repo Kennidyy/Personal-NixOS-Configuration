@@ -24,7 +24,7 @@ users, and desktop configuration independent.
 | User | `tux` | `tuxserver` |
 | Ethernet | `enp8s0` | `enp2s0` |
 | Address | `192.168.50.1/24` | `192.168.50.2/24` |
-| Desktop | Hyprland / UWSM / Ly | Existing headless configuration |
+| Desktop | Hyprland / UWSM / Ly | Console + on-demand Sway/TigerVNC viewer |
 
 ## Documentation index
 
@@ -85,6 +85,11 @@ hardware input and its machine-specific override.
   - [Desktop and graphical interface](SYSTEM-REFERENCE.md#desktop-and-graphical-interface)
   - [Browsing and files](SYSTEM-REFERENCE.md#browsing-and-files)
   - [Audio and Bluetooth](SYSTEM-REFERENCE.md#audio-and-bluetooth)
+  - [Capture and cloud utilities](SYSTEM-REFERENCE.md#capture-and-cloud-utilities)
+- [Shell and terminal workflow](#shell-and-terminal-workflow) — Fish shortcuts,
+  history, navigation, Kitty and Ranger.
+- [Screen capture and recording](#screen-capture-and-recording) — managed
+  applications, keyboard shortcuts and clipboard persistence.
 - [Krusader auxiliary packages](SYSTEM-REFERENCE.md#3-krusader-auxiliary-packages)
   — file comparison, KDE integration, archive formats, and checksum tools.
   - [Compression and extraction formats](SYSTEM-REFERENCE.md#compression-and-extraction)
@@ -134,17 +139,23 @@ Use this map when the question is about changing a particular behavior.
 | Shared base | [`modules/common.nix`](modules/common.nix), [`modules/boot.nix`](modules/boot.nix) | Shared module imports, Flake features, and kernel selection |
 | Locale and keyboard | [`modules/localization.nix`](modules/localization.nix) | Time zone, locale, XKB layout, and console keymap |
 | Users | [`modules/users.nix`](modules/users.nix) | Main user account, Fish shell, and user groups |
+| Home Manager | [`modules/home/default.nix`](modules/home/default.nix), [`modules/home/`](modules/home/) | Main user configuration and user packages |
+| Editors and Git | [`development/`](modules/home/development/), [`config/nvim/`](config/nvim/) | Zed extensions and formatters, Delta editor, Git, LazyVim and themes |
+| Shell and terminal | [`shell/`](modules/home/shell/), [`terminal/`](modules/home/terminal/), [`config/ranger/`](config/ranger/) | Fish, Starship, fzf, zoxide, Atuin, Kitty and Ranger |
+| Appearance | [`appearance/`](modules/home/appearance/), [`config/wallpapers/`](config/wallpapers/) | Adwaita cursor, dark Qt/GTK preferences, Nerd Fonts and wallpaper |
+| Desktop user modules | [`desktop/`](modules/home/desktop/), [`config/hypr/`](config/hypr/) | Fuzzel, Mako, Waybar and Hyprland/Hyprpaper configuration |
 | Network and firewall | [`modules/networking.nix`](modules/networking.nix) | Static direct-link addressing, NetworkManager exclusion, SSH, and firewall |
-| Desktop | [`modules/desktop.nix`](modules/desktop.nix), [`config/hypr/hyprland.lua`](config/hypr/hyprland.lua) | Ly, UWSM, Hyprland, themes, Bluetooth, and desktop behavior |
-| Applications and packages | [`modules/packages.nix`](modules/packages.nix), [`modules/krusader-dark.nix`](modules/krusader-dark.nix) | System packages, Krusader integration, and archive utilities |
-| OpenBot and Codex launcher | [`modules/openbot.nix`](modules/openbot.nix), [`modules/codex-chatgpt-web.nix`](modules/codex-chatgpt-web.nix) | Third-party package integration and desktop launchers |
-| Third monitor | [`modules/remote-monitor-sender.nix`](modules/remote-monitor-sender.nix), [`modules/remote-monitor-viewer.nix`](modules/remote-monitor-viewer.nix) | Virtual output, WayVNC, SSH tunnel, Sway, and TigerVNC |
-| Secondary storage | [`modules/secondary-storage.nix`](modules/secondary-storage.nix) | User systemd service and SSHFS mount |
+| Desktop | [`modules/desktop.nix`](modules/desktop.nix), [`config/hypr/hyprland.lua`](config/hypr/hyprland.lua) | Ly, UWSM, Hyprland, Bluetooth, and desktop behavior |
+| Applications and packages | [`modules/home/packages.nix`](modules/home/packages.nix), [`modules/packages.nix`](modules/packages.nix), [`modules/krusader-dark.nix`](modules/krusader-dark.nix) | System prerequisites, user applications, Krusader integration, and archive utilities |
+| OpenBot and Codex launcher | [`modules/home/applications/openbot.nix`](modules/home/applications/openbot.nix), [`modules/home/applications/codex-chatgpt-web.nix`](modules/home/applications/codex-chatgpt-web.nix) | Third-party user packages and desktop launchers |
+| Third monitor | [`modules/home/services/remote-monitor.nix`](modules/home/services/remote-monitor.nix), [`modules/remote-monitor-viewer.nix`](modules/remote-monitor-viewer.nix) | Virtual output, WayVNC, SSH tunnel, Sway, and TigerVNC |
+| Secondary storage | [`modules/home/services/secondary-storage.nix`](modules/home/services/secondary-storage.nix) | User systemd service and SSHFS mount |
 | Hardware | [`hardware/README.md`](hardware/README.md), [`hardware/uefi-boot.nix`](hardware/uefi-boot.nix), ignored `local-hardware/` | Public hardware input, UEFI boot defaults, and per-machine filesystem, boot, and access declarations |
 | Installation and hardware capture | [`scripts/install.sh`](scripts/install.sh), [`scripts/setup-hardware.sh`](scripts/setup-hardware.sh) | First installation and local hardware preparation |
 | Secondary bootstrap and deployment | [`scripts/bootstrap-secondary.sh`](scripts/bootstrap-secondary.sh), [`scripts/deploy-secondary.sh`](scripts/deploy-secondary.sh) | Capture secondary hardware/access data and deploy its profile over SSH |
 | Rebuild | [`scripts/rebuild.sh`](scripts/rebuild.sh) | Stage the repository and run `nixos-rebuild` for a selected host |
-| VM integration tests | [`tests/vm-smoke.nix`](tests/vm-smoke.nix), [`tests/direct-link.nix`](tests/direct-link.nix), [`tests/fresh-install.nix`](tests/fresh-install.nix) | Desktop startup, direct Ethernet, and clean installation coverage |
+| Start remote display | [`scripts/start-remote-monitor.sh`](scripts/start-remote-monitor.sh) | Start the local service and remote viewer over SSH |
+| VM integration tests | [`tests/vm-smoke.nix`](tests/vm-smoke.nix), [`tests/direct-link.nix`](tests/direct-link.nix), [`tests/fresh-install.nix`](tests/fresh-install.nix), [`tests/neovim-smoke.lua`](tests/neovim-smoke.lua) | Desktop startup, direct Ethernet, and clean installation coverage |
 | Continuous integration | [`.github/workflows/ci.yml`](.github/workflows/ci.yml), [`SHA256SUMS`](SHA256SUMS) | Secret scanning, ShellCheck, integrity checks, builds, and VM tests |
 | Repository working rules | [`AGENTS.md`](AGENTS.md) | Documentation and configuration conventions for contributors |
 
@@ -153,6 +164,7 @@ Use this map when the question is about changing a particular behavior.
 - `hosts/main/`: desktop, development tools and main network settings.
 - `hosts/secondary/`: secondary system, user, network and Kitty terminfo.
 - `modules/common.nix`: shared kernel, locale, networking and Nix features.
+- `modules/home/`: Home Manager modules for the main user.
 - `modules/networking.nix`: static Ethernet and interface-scoped SSH firewall.
 - `local-hardware/`: existing main hardware and boot modules.
 - `local-hardware/secondary/`: captured secondary hardware, boot and public SSH authorization.
@@ -166,6 +178,121 @@ interface's firewall. Root SSH login is disabled. Existing login passwords
 are preserved and the secondary's authorized public keys are imported during
 bootstrap. Hardware identifiers are ignored by Git and the private key stays
 in `~/.ssh`, outside the repository and Nix store.
+
+## Home Manager
+
+The main host integrates Home Manager as a NixOS module, pinned to the
+`release-26.11` branch and sharing the system nixpkgs input. The `tux` user
+receives modular user packages, shell and development tools, desktop
+configuration, appearance, and user services for the remote monitor and SSHFS
+storage. Starship provides a segmented prompt with operating system,
+directory, version-control, runtime, and clock indicators through Fish
+integration. The secondary host uses NixOS modules directly, without Home Manager. Its
+system profile declares Fish, Sway, Btop, Git, Rsync, Kitty terminfo and the
+on-demand remote-monitor viewer service.
+
+Fish, Starship, fzf, zoxide, Atuin, Git, Neovim, Zed, Kitty, Ranger, Waybar,
+Fuzzel and Mako use Home Manager modules. Zed extensions, language servers
+and formatter settings are declared in [zed.nix](modules/home/development/zed.nix).
+Git is enabled without a declared identity or pager. Keep personal Git
+identity and other mutable editor preferences in local configuration as
+appropriate.
+
+Delta is the Zed Industries graphical editor, supplied by the locked
+`github:zed-industries/delta-nix` input and installed by
+[delta.nix](modules/home/development/delta.nix). It is a separate executable
+from Zed. The configuration declares no Delta editor settings or Git pager
+integration. A local Git pager configured as `delta` can invoke the graphical
+application; use `git --no-pager diff` to inspect a diff without a pager.
+Inspect local settings with `git config --show-origin --get core.pager`.
+Hyprland Lua and Hyprpaper configuration remain versioned files; the NixOS
+Hyprland module supplies the graphical session and UWSM integration.
+Qt platform and style preferences are managed by Home Manager alongside GTK
+preferences, cursor and font configuration. Home Manager declares Adwaita
+at size 24; Hyprland uses the same size and disables Hyprcursor and hardware
+cursors. Super+R launches Fuzzel. Brightness and media keys use the declared
+brightnessctl and playerctl packages.
+JetBrainsMono Nerd Font and Symbols Nerd Font are installed for the user.
+
+### Shell and terminal workflow
+
+Fish uses a segmented Starship prompt, eza for listings, fzf for fuzzy
+selection, zoxide for directory navigation and Atuin for local shell history
+(automatic synchronization is disabled). The fzf history widget command is
+empty so the dedicated history integration can be used. Kitty uses a custom
+dark palette, JetBrainsMono Nerd Font and 90% background opacity.
+
+| Fish abbreviation | Action |
+| --- | --- |
+| `g`, `gst`, `ga`, `gc`, `gp` | Git, short status, add, commit and push |
+| `l`, `ll` | eza listing; ll pins Secondary-HDD and Kingston at the bottom of home in red |
+| `rbs` | Activate main with sudo and all available build cores |
+| `rbss` | Deploy and activate secondary with all available build cores |
+| `fullrbs` | Activate main, then secondary only if main succeeds |
+| `rmv` | Start the third monitor and remote viewer |
+| `icat`, `mpv-kitty` | Display images or play video inside Kitty |
+| `ranger`, `zed`, `obs`, `flame` | Start the application or screenshot command in the background, disown it and exit the shell |
+
+Ranger enables Kitty image previews and a custom Python sorting plugin and
+colorscheme under `config/ranger/`. In the home directory, Secondary-HDD and
+Kingston appear last, in that order, with bright-red bold directory names.
+FFmpeg, ImageMagick and mpv support previews and media playback. The
+Secondary-HDD mount is declared by the SSHFS user service. Kingston is
+declared in the ignored main-host `local-hardware/boot-configuration.nix`;
+preserve the private hardware declarations when reinstalling. Fish skips
+mount directories that do not exist.
+
+### Screen capture and recording
+
+Flameshot, OBS Studio, Kooha and rclone are declared in the main user's Home
+Manager package list.
+Use `flameshot gui` or the `flame` command for screenshots,
+`obs` for OBS Studio, or `kooha` for screen recording. A system tray or
+portal-dependent feature may require a suitable running Wayland session.
+The `flame` command skips clipboard updates when capture fails or returns no
+image. Its diagnostic output helps verify that the PNG reached the clipboard.
+
+Print opens the Flameshot region editor, Shift+Print copies all displays,
+and Ctrl+Print copies the display containing the pointer. The regular Wayland
+clipboard is persisted by `wl-clip-persist` during the graphical session;
+`wl-copy` and `wl-paste` are available for clipboard operations and diagnostics.
+The interactive copy behavior must be verified after activation.
+No Google Drive remote or synchronization service is declared. Installing
+rclone alone does not configure or start sync.
+
+### Neovim and LazyVim
+
+Neovim uses LazyVim with plugins, Tree-sitter parsers and language servers
+supplied by the pinned nixpkgs input. The first launch does not need to clone
+plugins. Mason and automatic plugin installation are disabled; update plugin
+versions through the flake and declare additional plugins in
+`modules/home/development/neovim.nix` alongside their Lua specifications in
+`config/nvim/lua/plugins/`. LazyVim state and the lazy.nvim lockfile live in
+the user's XDG state directory. Additional LazyVim extras require matching
+Nix packages before they can be enabled.
+
+The default theme is a customized Catppuccin Mocha. Use `:colorscheme` with
+any of `catppuccin-mocha`, `tokyonight-night`, `kanagawa-dragon`,
+`rose-pine-moon`, `gruvbox`, `nightfox`, `obsidian`, `aurora`, or `ember`.
+Obsidian, Aurora and Ember are original palettes in `config/nvim/colors/`.
+To persist a new default, edit the LazyVim colorscheme option in
+`config/nvim/lua/plugins/themes.lua` and rebuild.
+
+Edit the files under `modules/home/` and `config/hypr/`, then use
+`./scripts/rebuild.sh main build` to validate the integrated configuration.
+The standard NixOS activation also activates Home Manager. Existing regular
+files with conflicting contents are backed up with the `.pre-home-manager`
+suffix. Existing symlinks with different contents require manual review
+before activation. The wallpaper is versioned under `config/wallpapers/` and
+installed by
+Home Manager at `~/.local/share/wallpapers/nix-wallpaper-binary-black_8k.png`
+on fresh installations.
+
+After activation, verify `systemctl status home-manager-tux.service` and the
+managed links under `~/.config`. If activation fails, inspect the service
+log with `journalctl -u home-manager-tux.service` and restore the previous
+NixOS generation if needed. Review any Home Manager backup files before
+restoring them.
 
 ## Reinstall after formatting
 
@@ -244,6 +371,19 @@ sudo ./scripts/rebuild.sh main switch
 ./scripts/deploy-secondary.sh switch
 ```
 
+Both scripts accept `build`, `dry-build`, `test`, `boot` and `switch`, with
+an optional `--cores N` argument (0 lets Nix use all available cores).
+Build is the default. The local rebuild also accepts an optional host
+(`main` by default). Dry-build evaluates and reports planned work; build
+creates a system closure; test activates it temporarily; boot selects it
+for the next boot; switch activates it and selects it for boot.
+
+```sh
+./scripts/rebuild.sh main dry-build --cores 0
+./scripts/deploy-secondary.sh build --cores 0
+sudo ./scripts/rebuild.sh main switch --cores 0
+```
+
 Both activations use normal sudo authorization. The remote script requests a
 TTY so the authorized operator can authenticate if required. It does not
 change the sudo policy. `test` and `boot` are also supported. The legacy
@@ -258,26 +398,26 @@ previous system generation at boot.
 
 ## Third monitor over Ethernet
 
-The main PC creates a 768x1360 portrait virtual Hyprland output to the right of its
-two physical displays. WayVNC sends this output through a loopback-only SSH
+The main PC creates a 1360x768 landscape virtual Hyprland output to the right of its
+two physical displays, at logical position 4608x0 and scale 0.8. WayVNC
+serves it at up to 60 FPS on loopback with input and resizing disabled.
+WayVNC sends this output through a loopback-only SSH
 reverse tunnel over the dedicated Ethernet link. The secondary PC runs a
-fullscreen, view-only TigerVNC client in Sway on HDMI (rotated 270 degrees), with its laptop panel
+fullscreen, view-only TigerVNC client in Sway on HDMI (landscape), with its laptop panel
 disabled. No additional inbound firewall port is required.
 
-After activating the updated main configuration, start the virtual display:
+After activating the updated configurations, run `rmv` in Fish on the main PC.
+It starts the virtual display and SSH tunnel on the main PC, then starts the
+fullscreen viewer on the secondary PC's dedicated VT (/dev/tty2). Press Super+Shift+E on
+the secondary to exit the viewer.
+
+The viewer can also be started manually on the secondary PC from its local
+text console:
 
 ```bash
-systemctl --user start remote-monitor.service
+sudo systemctl start remote-monitor-viewer.service
 ```
 
-From the secondary PC's local text console, run:
-
-```bash
-nix run path:$HOME/Nixos-Config#remote-monitor-viewer
-```
-
-After activating the secondary configuration, `remote-monitor-viewer` is also
-available directly. Press Super+Shift+E on the secondary to exit the viewer.
 On the main PC, `systemctl --user stop remote-monitor.service` removes the
 virtual display and closes the tunnel. Start the service when the third
 monitor is needed to avoid an unused virtual display.
@@ -322,9 +462,9 @@ and can run while both PCs are in use. Run the commands below in Bash.
    test -r /dev/kvm && test -w /dev/kvm && echo 'KVM OK'
    ```
 
-2. To test the current working tree, including uncommitted files, make a
-   temporary copy of the tracked files and untracked files that Git does
-   not ignore. This excludes `local-hardware/`, `.git/`, and ignored
+2. To test the current working tree, including edits to tracked files, make a
+   temporary copy of the tracked files. Stage intended new source files
+   first so the snapshot includes them. This excludes `local-hardware/`, `.git/`, and ignored
    files. If you already have a clean checkout of the revision you want
    to test, run the next commands there.
 
@@ -333,7 +473,7 @@ and can run while both PCs are in use. Run the commands below in Bash.
    test_checkout=$(mktemp -d)
    (
      set -o pipefail
-     git ls-files -z --cached --others --exclude-standard |
+     git ls-files -z --cached |
        LC_ALL=C sort -zu |
        tar --null -T - -cf - |
        tar -xf - -C "$test_checkout"
@@ -370,7 +510,7 @@ and can run while both PCs are in use. Run the commands below in Bash.
 
 | Check | What it verifies |
 | --- | --- |
-| `vm-smoke` | Main profile startup, display manager startup, Hyprland configuration, and installed programs |
+| `vm-smoke` | Main profile startup, display manager startup, Hyprland configuration, and installed programs, including a headless Neovim smoke test |
 | `direct-link` | Ethernet IPv4 addresses and routes, ping, key-based SSH, interface-scoped firewall rules, and SSH recovery after reboot |
 | `fresh-install` | Repository clone on two VMs with fresh disks, installation of both profiles, UEFI boot into the installed generations, Ethernet routing, SSH with a restored key, and Kitty terminal support |
 
@@ -478,8 +618,14 @@ Fuzzel. The official Flake exports Linux packages for x86_64 and aarch64,
 plus aarch64-darwin. On Linux its build extracts a hash-pinned release
 AppImage into an FHS environment and provides the executable, desktop
 entry, and icon. The wrapper uses Linux user namespaces. Upstream strips
-the bundled remote-desktop runtime from this package. Provider tools and
-credentials are configured separately. The application can register its
+the bundled remote-desktop runtime from this package. The pinned 0.84.0 package has a version-specific compatibility patch in
+[openbot.nix](modules/home/applications/openbot.nix) for Codex Web text turns.
+The patch is guarded by the upstream version and validates the expected
+bundle before modification. Review it on upstream updates. Provider tools
+and credentials are configured separately. OpenBot runtime data, agent
+workspaces and credentials are outside the declarative package definition;
+back up application data separately with appropriate protection for secrets.
+No Drive backup of OpenBot is configured by this repository. The application can register its
 launcher and `openbot://` URI handler in your home directory when launched.
 
 OpenBot is source-available under the PolyForm Noncommercial License
@@ -518,8 +664,9 @@ git ls-files -z -- ':!SHA256SUMS' | LC_ALL=C sort -z | xargs -0 sha256sum -- > S
 git add SHA256SUMS
 ```
 
-CI checks the manifest and its coverage of tracked files. Ignored local hardware
-and the manifest itself are excluded. Checksums verify content integrity relative
+CI checks the manifest and its coverage of tracked files. Ignored local hardware,
+untracked files and the manifest itself are excluded. Regenerate after the
+final source changes, including documentation, and include it in the commit. Checksums verify content integrity relative
 to the manifest; they do not independently authenticate the author or revision.
 
 ## System reference

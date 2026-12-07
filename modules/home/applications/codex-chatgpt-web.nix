@@ -10,7 +10,7 @@ let
   contents = pkgs.appimageTools.extract { inherit pname version src; };
 in
 {
-  environment.systemPackages = [
+  home.packages = [
     (pkgs.appimageTools.wrapAppImage {
       inherit pname version src contents;
 

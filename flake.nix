@@ -3,6 +3,8 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+    home-manager.url = "github:nix-community/home-manager/release-26.11";
+    home-manager.inputs.nixpkgs.follows = "nixpkgs";
     openbot.url = "github:nightly-labs/openbot/main";
     delta.url = "github:zed-industries/delta-nix";
     delta.inputs.nixpkgs.follows = "nixpkgs";
@@ -13,11 +15,11 @@
   };
 
   outputs =
-    { nixpkgs, openbot, delta, hardware, ... }:
+    { nixpkgs, home-manager, openbot, delta, hardware, ... }:
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
-      specialArgs = { inherit openbot delta; };
+      specialArgs = { inherit home-manager openbot delta; };
       hasHardware = path: builtins.pathExists (path + "/hardware-configuration.nix")
         && builtins.pathExists (path + "/boot-configuration.nix");
       mkSystem = host: modules: nixpkgs.lib.nixosSystem {
@@ -55,7 +57,7 @@
         };
         fresh-install = pkgs.testers.runNixOSTest (import ./tests/fresh-install.nix {
           inherit mkSystem;
-          inputSources = [ nixpkgs.outPath openbot.outPath openbot.inputs.nixpkgs.outPath delta.outPath ];
+          inputSources = [ home-manager.outPath nixpkgs.outPath openbot.outPath openbot.inputs.nixpkgs.outPath delta.outPath ];
         });
       };
     };
