@@ -180,16 +180,46 @@ hl.device({
 
 local mainMod = "SUPER"
 
-local toggleTheme = [[
+local toggleTheme = [=[
+    set -e
     interface=/org/gnome/desktop/interface
     if [ "$(dconf read "$interface/color-scheme")" = "'prefer-dark'" ]; then
-        dconf write "$interface/gtk-theme" "'Adwaita'" &&
-        dconf write "$interface/color-scheme" "'prefer-light'"
+        gtk_theme=Adwaita
+        color_scheme=prefer-light
+        btop_theme=adwaita
     else
-        dconf write "$interface/gtk-theme" "'Adwaita-dark'" &&
-        dconf write "$interface/color-scheme" "'prefer-dark'"
+        gtk_theme=Adwaita-dark
+        color_scheme=prefer-dark
+        btop_theme=adwaita-dark
     fi
-]]
+
+    dconf write "$interface/gtk-theme" "'$gtk_theme'"
+    dconf write "$interface/color-scheme" "'$color_scheme'"
+
+    btop_config=${XDG_CONFIG_HOME:-$HOME/.config}/btop/btop.conf
+    mkdir -p "$(dirname "$btop_config")"
+    source_config=$btop_config
+    if [ ! -f "$source_config" ]; then
+        source_config=/dev/null
+    fi
+
+    temp_config=$(mktemp "$btop_config.XXXXXX")
+    trap 'rm -f "$temp_config"' EXIT
+    awk -v theme="$btop_theme" '
+        /^[[:space:]]*color_theme[[:space:]]*=/ {
+            if (!found++) print "color_theme = \"" theme "\""
+            next
+        }
+        { print }
+        END { if (!found) print "color_theme = \"" theme "\"" }
+    ' "$source_config" > "$temp_config"
+    mv "$temp_config" "$btop_config"
+
+    # Reload the configuration in running btop instances.
+    if pgrep -u "$(id -u)" -x btop >/dev/null; then
+        pkill -USR2 -u "$(id -u)" -x btop
+    fi
+]=]
 
 hl.bind(mainMod .. " + BackSpace", hl.dsp.exec_cmd(toggleTheme))
 hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
