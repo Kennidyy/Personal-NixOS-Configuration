@@ -2,7 +2,7 @@
 let
   connect = pkgs.writeShellScript "remote-monitor-connect" ''
     while ${pkgs.sway}/bin/swaymsg -s "$SWAYSOCK" -t get_version >/dev/null 2>&1; do
-      ${pkgs.tigervnc}/bin/vncviewer -ViewOnly=1 -RemoteResize=0 -FullScreen=1 -AlertOnFatalError=0 127.0.0.1::15900
+      ${pkgs.tigervnc}/bin/vncviewer -ViewOnly=1 -RemoteResize=0 -FullScreen=1 -AlertOnFatalError=0 127.0.0.1::15901
       ${pkgs.coreutils}/bin/sleep 3
     done
   '';
