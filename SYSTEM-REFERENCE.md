@@ -212,15 +212,14 @@ Nixos-Config/
 ├── local-hardware/              # Generated locally and ignored by Git
 ├── modules/
 │   ├── boot.nix
-│   ├── codex-chatgpt-web.nix
 │   ├── common.nix
 │   ├── desktop.nix
 │   ├── krusader-dark.nix
 │   ├── localization.nix
 │   ├── networking.nix
-│   ├── openbot.nix
 │   ├── packages.nix
 │   ├── home/                     # Main user modules
+│   │   └── applications/        # OpenBot and Codex desktop launcher
 │   ├── remote-monitor-viewer.nix
 │   └── users.nix
 ├── scripts/

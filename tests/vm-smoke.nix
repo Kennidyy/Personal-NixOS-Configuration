@@ -29,9 +29,9 @@
     machine.succeed("systemctl start user-runtime-dir@1000.service")
     machine.succeed("runuser -u tux -- env XDG_RUNTIME_DIR=/run/user/1000 Hyprland --verify-config --config /home/tux/.config/hypr/hyprland.lua")
     machine.succeed("test -d /etc/profiles/per-user/tux/share/icons/Bibata-Original-Classic")
-    for package in ["Hyprland", "hyprctl", "fish", "openbot", "codex-chatgpt-web"]:
+    for package in ["Hyprland", "hyprctl", "fish"]:
         machine.succeed(f"test -x /run/current-system/sw/bin/{package}")
-    for package in ["delta", "hyprshot", "satty", "screenshot", "kitty", "nvim", "brave", "git", "codex", "zeditor", "hyprpaper", "waybar", "mako", "fuzzel", "sshfs"]:
+    for package in ["openbot", "codex-chatgpt-web", "delta", "hyprshot", "satty", "screenshot", "kitty", "nvim", "brave", "git", "codex", "zeditor", "hyprpaper", "waybar", "mako", "fuzzel", "sshfs"]:
         machine.succeed(f"test -x /etc/profiles/per-user/tux/bin/{package}")
   '';
 }

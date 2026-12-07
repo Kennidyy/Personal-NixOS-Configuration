@@ -111,5 +111,5 @@ let
   else upstream;
 in
 {
-  environment.systemPackages = [ package ];
+  home.packages = [ package ];
 }

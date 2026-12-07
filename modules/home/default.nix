@@ -1,4 +1,4 @@
-{ home-manager, delta, ... }:
+{ home-manager, delta, openbot, ... }:
 
 {
   imports = [ home-manager.nixosModules.home-manager ];
@@ -6,12 +6,14 @@
   home-manager = {
     useGlobalPkgs = true;
     useUserPackages = true;
-    extraSpecialArgs = { inherit delta; };
+    extraSpecialArgs = { inherit delta openbot; };
     backupFileExtension = "pre-home-manager";
 
     users.tux = {
       imports = [
         ./packages.nix
+        ./applications/openbot.nix
+        ./applications/codex-chatgpt-web.nix
         ./shell/fish.nix
         ./shell/starship.nix
         ./development/git.nix

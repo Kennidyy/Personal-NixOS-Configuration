@@ -7,8 +7,6 @@
     ../../modules/home
     ../../modules/users.nix
     ../../modules/packages.nix
-    ../../modules/openbot.nix
-    ../../modules/codex-chatgpt-web.nix
   ];
 
   system.stateVersion = "26.11";
