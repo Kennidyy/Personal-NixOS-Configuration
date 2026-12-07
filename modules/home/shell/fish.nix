@@ -1,5 +1,35 @@
 { pkgs, ... }:
 
+let
+  flame = pkgs.writeTextFile {
+    name = "flame";
+    destination = "/bin/flame";
+    executable = true;
+    text = ''
+      #!${pkgs.fish}/bin/fish
+      set -l capture (${pkgs.coreutils}/bin/mktemp)
+      or exit 1
+
+      command flameshot screen --edit --raw > "$capture"
+      set -l capture_status $status
+      if test $capture_status -ne 0; or not test -s "$capture"
+          ${pkgs.coreutils}/bin/rm -f -- "$capture"
+          exit $capture_status
+      end
+
+      command wl-copy --type image/png < "$capture"
+      set -l copy_status $status
+      ${pkgs.coreutils}/bin/rm -f -- "$capture"
+      if test $copy_status -ne 0
+          exit $copy_status
+      end
+
+      ${pkgs.coreutils}/bin/sleep 1
+      command wl-paste --list-types
+      command wl-paste --type image/png | ${pkgs.coreutils}/bin/wc -c
+    '';
+  };
+in
 {
   programs.fish = {
     enable = true;
@@ -19,33 +49,11 @@
       rmv = "$HOME/Nixos-Config/scripts/start-remote-monitor.sh";
       icat = "kitten icat";
       mpv-kitty = "mpv --profile=sw-fast --vo=kitty --vo-kitty-use-shm=yes --really-quiet";
+      flame = "flame & disown; exit";
       ranger =  "ranger & disown; exit";
       zed = "zeditor & disown; exit";
       obs = "obs & disown; exit";
     };
-
-    functions.flame = ''
-      set -l capture (${pkgs.coreutils}/bin/mktemp)
-      or return 1
-
-      command flameshot screen --edit --raw > "$capture"
-      set -l capture_status $status
-      if test $capture_status -ne 0; or not test -s "$capture"
-          ${pkgs.coreutils}/bin/rm -f -- "$capture"
-          return $capture_status
-      end
-
-      command wl-copy --type image/png < "$capture"
-      set -l copy_status $status
-      ${pkgs.coreutils}/bin/rm -f -- "$capture"
-      if test $copy_status -ne 0
-          return $copy_status
-      end
-
-      sleep 1
-      command wl-paste --list-types
-      command wl-paste --type image/png | wc -c
-    '';
 
     functions.ll_mounts = ''
       if test (pwd -P) = (realpath -- "$HOME")
@@ -72,6 +80,8 @@
       abbr --add ll ll_mounts
     '';
   };
+
+  home.packages = [ flame ];
 
   programs.fzf = {
     enable = true;

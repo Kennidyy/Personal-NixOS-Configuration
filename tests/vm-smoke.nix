@@ -37,7 +37,7 @@
     machine.succeed("test -d /etc/profiles/per-user/tux/share/icons/Adwaita")
     for package in ["Hyprland", "hyprctl", "fish"]:
         machine.succeed(f"test -x /run/current-system/sw/bin/{package}")
-    for package in ["openbot", "codex-chatgpt-web", "delta", "kitty", "nvim", "brave", "git", "codex", "zeditor", "hyprpaper", "waybar", "mako", "fuzzel", "sshfs", "flameshot", "obs", "kooha", "rclone", "wl-copy", "wl-paste", "wl-clip-persist", "brightnessctl", "playerctl"]:
+    for package in ["openbot", "codex-chatgpt-web", "delta", "kitty", "nvim", "brave", "git", "codex", "zeditor", "hyprpaper", "waybar", "mako", "fuzzel", "sshfs", "flameshot", "flame", "obs", "kooha", "rclone", "wl-copy", "wl-paste", "wl-clip-persist", "brightnessctl", "playerctl"]:
         machine.succeed(f"test -x /etc/profiles/per-user/tux/bin/{package}")
     machine.succeed("runuser -u tux -- /etc/profiles/per-user/tux/bin/nvim --headless -c 'luafile /etc/neovim-smoke.lua'")
   '';
