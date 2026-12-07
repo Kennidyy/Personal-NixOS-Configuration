@@ -1,4 +1,4 @@
-{ pkgs, delta, ... }:
+{ pkgs, ... }:
 
 {
   home.packages = with pkgs; [
@@ -8,6 +8,15 @@
     eza
     btop
     (import ../krusader-dark.nix { inherit pkgs; })
+
+    # Desktop shortcuts and user applications.
+    brightnessctl
+    playerctl
+    flameshot
+    obs-studio
+    kooha
+    rclone
+    wl-clipboard
 
     # File comparison, batch renaming, editing and KDE integration.
     kdiff3

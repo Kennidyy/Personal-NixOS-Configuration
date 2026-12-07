@@ -28,15 +28,15 @@ hl.monitor({
 
 local terminal    = "kitty"
 local fileManager = "krusader"
-local menu        = "hyprlauncher"
+local menu        = "fuzzel"
 
 hl.on("hyprland.start", function ()
     hl.exec_cmd("hyprpaper")
 end)
 
 hl.env("XCURSOR_THEME", "Adwaita")
-hl.env("XCURSOR_SIZE", "10")
-hl.env("HYPRCURSOR_SIZE", "10")
+hl.env("XCURSOR_SIZE", "24")
+hl.env("HYPRCURSOR_SIZE", "24")
 
 hl.config({
     cursor = {
@@ -190,9 +190,9 @@ hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))
 
-hl.bind("Print", hl.dsp.exec_cmd("screenshot -m region"))
-hl.bind("SHIFT + Print", hl.dsp.exec_cmd("screenshot -m window"))
-hl.bind("CTRL + Print", hl.dsp.exec_cmd("screenshot -m output -m active"))
+hl.bind("Print", hl.dsp.exec_cmd("flameshot gui"))
+hl.bind("SHIFT + Print", hl.dsp.exec_cmd("flameshot full --clipboard"))
+hl.bind("CTRL + Print", hl.dsp.exec_cmd("flameshot screen --clipboard"))
 
 hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
 hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
@@ -247,12 +247,4 @@ hl.window_rule({
     },
 
     no_focus = true,
-})
-
-hl.window_rule({
-    name  = "move-hyprland-run",
-    match = { class = "hyprland-run" },
-
-    move  = "20 monitor_h-120",
-    float = true,
 })
