@@ -3,13 +3,13 @@
 {
   home.pointerCursor = {
     enable = true;
-    package = pkgs.bibata-cursors;
-    name = "Bibata-Original-Classic";
+    package = pkgs.adwaita-icon-theme;
+    name = "Adwaita";
     size = 24;
   };
 
   dconf.settings."org/gnome/desktop/interface" = {
-    cursor-theme = "Bibata-Original-Classic";
+    cursor-theme = "Adwaita";
     cursor-size = 24;
   };
 }

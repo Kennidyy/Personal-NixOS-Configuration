@@ -4,9 +4,9 @@
   home.packages = with pkgs; [
     brave
     hyprpolkitagent
-    wl-clipboard
-    thunar
     codex
+    eza
+    btop
     (import ../krusader-dark.nix { inherit pkgs; })
 
     # File comparison, batch renaming, editing and KDE integration.
@@ -48,25 +48,5 @@
     cfv
     rhash
 
-    hyprshot
-    satty
-    (writeShellApplication {
-      name = "screenshot";
-      runtimeInputs = [ coreutils hyprshot satty wl-clipboard ];
-      text = ''
-        directory="$HOME/Pictures/Screenshots"
-        capture=$(mktemp --suffix=.png)
-        trap 'rm -f -- "$capture"' EXIT
-
-        hyprshot --raw "$@" > "$capture"
-        [[ -s "$capture" ]] || exit 0
-
-        mkdir -p -- "$directory"
-        satty --filename "$capture" \
-          --output-filename "$directory/Screenshot-%Y-%m-%d_%H-%M-%S.png" \
-          --copy-command wl-copy
-      '';
-    })
-    delta.packages.${pkgs.stdenv.hostPlatform.system}.delta
   ];
 }
