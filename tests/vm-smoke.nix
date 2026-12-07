@@ -10,6 +10,7 @@
     virtualisation.memorySize = 4096;
     virtualisation.cores = 2;
     virtualisation.interfaces.enp8s0.vlan = 50;
+    environment.etc."neovim-smoke.lua".source = ./neovim-smoke.lua;
   };
 
   testScript = ''
@@ -38,5 +39,6 @@
         machine.succeed(f"test -x /run/current-system/sw/bin/{package}")
     for package in ["openbot", "codex-chatgpt-web", "delta", "hyprshot", "satty", "screenshot", "kitty", "nvim", "brave", "git", "codex", "zeditor", "hyprpaper", "waybar", "mako", "fuzzel", "sshfs"]:
         machine.succeed(f"test -x /etc/profiles/per-user/tux/bin/{package}")
+    machine.succeed("runuser -u tux -- /etc/profiles/per-user/tux/bin/nvim --headless -c 'luafile /etc/neovim-smoke.lua'")
   '';
 }

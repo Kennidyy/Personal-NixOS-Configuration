@@ -47,7 +47,7 @@ package manifest. Declarative changes awaiting activation are identified below.
 | --- | --- | --- |
 | Zed | 1.30.2 | Code editor |
 | Delta | 0.31.2 | Code editor |
-| Neovim | 0.12.6 | Terminal editor |
+| Neovim | 0.12.6 | Terminal editor with LazyVim, Nix-managed plugins and custom themes |
 | Git | 2.56.1 | Version control |
 | Codex | 0.171.0 | Coding agent |
 | OpenBot | 0.84.0 | Automation and agents |

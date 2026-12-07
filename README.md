@@ -186,6 +186,24 @@ Hyprland module supplies the graphical session and UWSM integration.
 Qt platform and style preferences are managed by Home Manager alongside GTK
 preferences, cursor and font configuration.
 
+### Neovim and LazyVim
+
+Neovim uses LazyVim with plugins, Tree-sitter parsers and language servers
+supplied by the pinned nixpkgs input. The first launch does not need to clone
+plugins. Mason and automatic plugin installation are disabled; update plugin
+versions through the flake and declare additional plugins in
+`modules/home/development/neovim.nix` alongside their Lua specifications in
+`config/nvim/lua/plugins/`. LazyVim state and the lazy.nvim lockfile live in
+the user's XDG state directory. Additional LazyVim extras require matching
+Nix packages before they can be enabled.
+
+The default theme is a customized Catppuccin Mocha. Use `:colorscheme` with
+any of `catppuccin-mocha`, `tokyonight-night`, `kanagawa-dragon`,
+`rose-pine-moon`, `gruvbox`, `nightfox`, `obsidian`, `aurora`, or `ember`.
+Obsidian, Aurora and Ember are original palettes in `config/nvim/colors/`.
+To persist a new default, edit the LazyVim colorscheme option in
+`config/nvim/lua/plugins/themes.lua` and rebuild.
+
 Edit the files under `modules/home/` and `config/hypr/`, then use
 `./scripts/rebuild.sh main build` to validate the integrated configuration.
 The standard NixOS activation also activates Home Manager. Existing regular
