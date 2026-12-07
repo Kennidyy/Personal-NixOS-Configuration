@@ -30,13 +30,13 @@
           ${pkgs.eza}/bin/eza --all --long --group-directories-first --ignore-glob 'Kingston|Secondary-HDD' $argv
           set -l listing_status $status
 
-          set_color red
-          ${pkgs.coreutils}/bin/ls -ld --color=never -- ./Secondary-HDD
-          set_color normal
-
-          set_color red
-          ${pkgs.coreutils}/bin/ls -ld --color=never -- ./Kingston
-          set_color normal
+          for directory in ./Secondary-HDD ./Kingston
+              if test -d "$directory"
+                  set_color red
+                  ${pkgs.coreutils}/bin/ls -ld --color=never -- "$directory"
+                  set_color normal
+              end
+          end
 
           return $listing_status
       end
