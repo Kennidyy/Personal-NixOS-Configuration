@@ -19,12 +19,14 @@
         ./development/git.nix
         ./development/neovim.nix
         ./development/zed.nix
+        ./development/delta.nix
         ./desktop/hyprland.nix
         ./desktop/hyprpaper.nix
         ./desktop/waybar.nix
         ./desktop/mako.nix
         ./desktop/fuzzel.nix
         ./terminal/kitty.nix
+        ./terminal/ranger.nix
         ./appearance/themes.nix
         ./appearance/fonts.nix
         ./appearance/cursor.nix
