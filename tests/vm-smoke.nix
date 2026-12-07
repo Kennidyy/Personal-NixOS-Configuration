@@ -26,6 +26,8 @@
     machine.succeed("runuser -u tux -- test -r /home/tux/.config/fish/config.fish")
     machine.succeed("runuser -u tux -- test -r /home/tux/.config/kitty/kitty.conf")
     machine.succeed("runuser -u tux -- test -r /home/tux/.config/git/config")
+    machine.succeed("runuser -u tux -- grep -q QT_QPA_PLATFORMTHEME=gnome /home/tux/.config/environment.d/10-home-manager.conf")
+    machine.succeed("runuser -u tux -- grep -q QT_STYLE_OVERRIDE=adwaita-dark /home/tux/.config/environment.d/10-home-manager.conf")
     machine.succeed("runuser -u tux -- test -r /home/tux/.local/share/wallpapers/nix-wallpaper-binary-black_8k.png")
     for unit in ["remote-monitor", "remote-monitor-tunnel", "secondary-storage"]:
         machine.succeed(f"runuser -u tux -- test -r /home/tux/.config/systemd/user/{unit}.service")

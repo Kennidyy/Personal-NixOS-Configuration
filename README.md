@@ -136,7 +136,7 @@ Use this map when the question is about changing a particular behavior.
 | Users | [`modules/users.nix`](modules/users.nix) | Main user account, Fish shell, and user groups |
 | Home Manager | [`modules/home/default.nix`](modules/home/default.nix), [`modules/home/`](modules/home/) | Main user configuration and user packages |
 | Network and firewall | [`modules/networking.nix`](modules/networking.nix) | Static direct-link addressing, NetworkManager exclusion, SSH, and firewall |
-| Desktop | [`modules/desktop.nix`](modules/desktop.nix), [`config/hypr/hyprland.lua`](config/hypr/hyprland.lua) | Ly, UWSM, Hyprland, themes, Bluetooth, and desktop behavior |
+| Desktop | [`modules/desktop.nix`](modules/desktop.nix), [`config/hypr/hyprland.lua`](config/hypr/hyprland.lua) | Ly, UWSM, Hyprland, Bluetooth, and desktop behavior |
 | Applications and packages | [`modules/home/packages.nix`](modules/home/packages.nix), [`modules/packages.nix`](modules/packages.nix), [`modules/krusader-dark.nix`](modules/krusader-dark.nix) | System prerequisites, user applications, Krusader integration, and archive utilities |
 | OpenBot and Codex launcher | [`modules/home/applications/openbot.nix`](modules/home/applications/openbot.nix), [`modules/home/applications/codex-chatgpt-web.nix`](modules/home/applications/codex-chatgpt-web.nix) | Third-party user packages and desktop launchers |
 | Third monitor | [`modules/home/services/remote-monitor.nix`](modules/home/services/remote-monitor.nix), [`modules/remote-monitor-viewer.nix`](modules/remote-monitor-viewer.nix) | Virtual output, WayVNC, SSH tunnel, Sway, and TigerVNC |
@@ -183,6 +183,8 @@ modules. The existing Git identity and mutable Zed settings remain local.
 Add personal preferences to the corresponding Nix modules when ready.
 Hyprland Lua and Hyprpaper configuration remain versioned files; the NixOS
 Hyprland module supplies the graphical session and UWSM integration.
+Qt platform and style preferences are managed by Home Manager alongside GTK
+preferences, cursor and font configuration.
 
 Edit the files under `modules/home/` and `config/hypr/`, then use
 `./scripts/rebuild.sh main build` to validate the integrated configuration.
