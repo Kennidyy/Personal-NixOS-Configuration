@@ -231,7 +231,8 @@ dark palette, JetBrainsMono Nerd Font and 90% background opacity.
 | `fullrbs` | Activate main, then secondary only if main succeeds |
 | `rmv` | Start the third monitor and remote viewer |
 | `icat`, `mpv-kitty` | Display images or play video inside Kitty |
-| `ranger`, `zed`, `obs`, `flame` | Start the respective application (Flameshot GUI for flame), disown it and exit the shell |
+| `ranger`, `zed`, `obs` | Start the respective application, disown it and exit the shell |
+| `flame` (function) | Edit a screenshot, copy its PNG through `wl-copy` and report clipboard MIME types and image byte count |
 
 Ranger enables Kitty image previews and a custom Python sorting plugin and
 colorscheme under `config/ranger/`. In the home directory, Secondary-HDD and
@@ -246,9 +247,11 @@ mount directories that do not exist.
 
 Flameshot, OBS Studio, Kooha and rclone are declared in the main user's Home
 Manager package list.
-Use `flameshot gui` or the Fish abbreviation `flame` for screenshots,
+Use `flameshot gui` or the Fish function `flame` for screenshots,
 `obs` for OBS Studio, or `kooha` for screen recording. A system tray or
 portal-dependent feature may require a suitable running Wayland session.
+The `flame` function skips clipboard updates when capture fails or returns no
+image. Its diagnostic output helps verify that the PNG reached the clipboard.
 
 Print opens the Flameshot region editor, Shift+Print copies all displays,
 and Ctrl+Print copies the display containing the pointer. The regular Wayland
