@@ -1,6 +1,10 @@
-{ ... }:
+{ pkgs, ... }:
 
 {
-  # User font packages can be added here.
+  home.packages = with pkgs; [
+    nerd-fonts.jetbrains-mono
+    nerd-fonts.symbols-only
+  ];
+
   fonts.fontconfig.enable = true;
 }
