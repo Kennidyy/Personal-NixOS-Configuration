@@ -175,8 +175,9 @@ The main host integrates Home Manager as a NixOS module, pinned to the
 `release-26.11` branch and sharing the system nixpkgs input. The `tux` user
 receives modular user packages, shell and development tools, desktop
 configuration, appearance, and user services for the remote monitor and SSHFS
-storage. Starship is reserved for future configuration. The secondary host
-retains its existing configuration.
+storage. Starship provides a segmented prompt with operating system,
+directory, version-control, runtime, and clock indicators through Fish
+integration. The secondary host retains its existing configuration.
 
 Fish, Git, Neovim, Zed, Kitty, Waybar, Fuzzel and Mako use native Home Manager
 modules. The existing Git identity and mutable Zed settings remain local.
@@ -317,20 +318,18 @@ reverse tunnel over the dedicated Ethernet link. The secondary PC runs a
 fullscreen, view-only TigerVNC client in Sway on HDMI (landscape), with its laptop panel
 disabled. No additional inbound firewall port is required.
 
-After activating the updated main configuration, start the virtual display:
+After activating the updated configurations, run `rmv` in Fish on the main PC.
+It starts the virtual display and SSH tunnel on the main PC, then starts the
+fullscreen viewer on the secondary PC's dedicated TTY. Press Super+Shift+E on
+the secondary to exit the viewer.
+
+The viewer can also be started manually on the secondary PC from its local
+text console:
 
 ```bash
-systemctl --user start remote-monitor.service
+sudo systemctl start remote-monitor-viewer.service
 ```
 
-From the secondary PC's local text console, run:
-
-```bash
-nix run path:$HOME/Nixos-Config#remote-monitor-viewer
-```
-
-After activating the secondary configuration, `remote-monitor-viewer` is also
-available directly. Press Super+Shift+E on the secondary to exit the viewer.
 On the main PC, `systemctl --user stop remote-monitor.service` removes the
 virtual display and closes the tunnel. Start the service when the third
 monitor is needed to avoid an unused virtual display.

@@ -19,10 +19,29 @@
     "d /home/tuxserver/storage 0700 tuxserver users -"
   ];
   environment.systemPackages = [
+    pkgs.btop
     pkgs.kitty.terminfo
     pkgs.git
     pkgs.rsync
     (import ../../modules/remote-monitor-viewer.nix { inherit pkgs; })
   ];
+
+  # Run the viewer on a dedicated VT so it can acquire the physical Wayland seat
+  # when started remotely over SSH.
+  systemd.services.remote-monitor-viewer = {
+    description = "Fullscreen remote monitor viewer on the secondary PC";
+    after = [ "systemd-user-sessions.service" ];
+    serviceConfig = {
+      User = "tuxserver";
+      PAMName = "login";
+      TTYPath = "/dev/tty2";
+      StandardInput = "tty";
+      TTYReset = true;
+      TTYVHangup = true;
+      TTYVTDisallocate = false;
+      ExecStart = "${(import ../../modules/remote-monitor-viewer.nix { inherit pkgs; })}/bin/remote-monitor-viewer";
+    };
+  };
+
   system.stateVersion = "26.11";
 }
