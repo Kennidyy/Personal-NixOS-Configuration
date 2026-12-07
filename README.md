@@ -178,6 +178,12 @@ configuration, appearance, and user services for the remote monitor and SSHFS
 storage. Starship is reserved for future configuration. The secondary host
 retains its existing configuration.
 
+Fish, Git, Neovim, Zed, Kitty, Waybar, Fuzzel and Mako use native Home Manager
+modules. The existing Git identity and mutable Zed settings remain local.
+Add personal preferences to the corresponding Nix modules when ready.
+Hyprland Lua and Hyprpaper configuration remain versioned files; the NixOS
+Hyprland module supplies the graphical session and UWSM integration.
+
 Edit the files under `modules/home/` and `config/hypr/`, then use
 `./scripts/rebuild.sh main build` to validate the integrated configuration.
 The standard NixOS activation also activates Home Manager. Existing regular

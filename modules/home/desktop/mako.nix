@@ -1,5 +1,5 @@
-{ pkgs, ... }:
+{ ... }:
 
 {
-  home.packages = [ pkgs.mako ];
+  services.mako.enable = true;
 }

@@ -1,5 +1,6 @@
-{ pkgs, ... }:
+{ ... }:
 
 {
-  home.packages = [ pkgs.zed-editor ];
+  # User settings remain editable in Zed until declared here.
+  programs.zed-editor.enable = true;
 }
