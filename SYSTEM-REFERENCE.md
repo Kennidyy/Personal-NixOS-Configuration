@@ -227,7 +227,7 @@ The configuration is deployed to the main user by Home Manager; see
 | Internal display | 1920×1080 @ 60 Hz |
 | HDMI display | 1920×1080 @ 74.97 Hz |
 | Physical display scales | eDP-1: 1; HDMI-A-1: 5/6 (83.33%) |
-| Physical display positions | eDP-1 at 0x0; HDMI-A-1 at 1920x0 |
+| Physical display positions | eDP-1 at 0x0; HDMI-A-1 at 1920x-216 (bottom-aligned) |
 | Remote output | REMOTE-1, 1360×768 @ 60 Hz, scale 0.8, position 4224x0 |
 | Gaps / border width | 0 / 0 |
 | Window layout | Dwindle |
