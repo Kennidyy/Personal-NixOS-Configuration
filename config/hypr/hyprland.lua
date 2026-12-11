@@ -8,14 +8,14 @@ hl.monitor({
 hl.monitor({
     output   = "HDMI-A-1",
     mode     = "1920x1080@74.97",
-    position = "2304x0",
+    position = "1920x0",
     scale    = 5/6,
 })
 
 hl.monitor({
     output   = "REMOTE-1",
     mode     = "1360x768@60",
-    position = "4608x0",
+    position = "4224x0",
     scale    = 0.8,
 })
 
