@@ -11,6 +11,9 @@
 
   programs.dconf.enable = true;
 
+  # Sober, the Roblox player runtime for Linux, is distributed as a Flatpak.
+  services.flatpak.enable = true;
+
   hardware.bluetooth = {
     enable = true;
     powerOnBoot = true;
