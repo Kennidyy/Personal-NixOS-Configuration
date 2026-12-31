@@ -9,6 +9,7 @@ let
 in
 {
   systemd.user.services.remote-monitor = {
+    Install.WantedBy = [ "graphical-session.target" ];
     Unit = {
       Description = "Virtual monitor for the secondary PC";
       After = [ "graphical-session.target" ];
@@ -30,7 +31,7 @@ in
       PartOf = [ "remote-monitor.service" ];
     };
     Service = {
-      ExecStart = "${pkgs.openssh}/bin/ssh -NT -o BatchMode=yes -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -i %h/.ssh/id_ed25519_nixos_secondary -R 127.0.0.1:15900:127.0.0.1:5900 tuxserver@192.168.50.2";
+      ExecStart = "${pkgs.openssh}/bin/ssh -NT -o BatchMode=yes -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -i %h/.ssh/id_ed25519_nixos_secondary -R 127.0.0.1:15901:127.0.0.1:5900 tuxserver@192.168.50.2";
       Restart = "on-failure";
       RestartSec = 3;
     };

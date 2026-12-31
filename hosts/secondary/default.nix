@@ -30,16 +30,22 @@
   # when started remotely over SSH.
   systemd.services.remote-monitor-viewer = {
     description = "Fullscreen remote monitor viewer on the secondary PC";
+    wantedBy = [ "multi-user.target" ];
     after = [ "systemd-user-sessions.service" ];
     serviceConfig = {
       User = "tuxserver";
       PAMName = "login";
       TTYPath = "/dev/tty2";
       StandardInput = "tty";
+      StandardOutput = "journal";
+      StandardError = "journal";
       TTYReset = true;
       TTYVHangup = true;
       TTYVTDisallocate = false;
+      ExecStartPre = "+${pkgs.kbd}/bin/chvt 2";
       ExecStart = "${(import ../../modules/remote-monitor-viewer.nix { inherit pkgs; })}/bin/remote-monitor-viewer";
+      Restart = "on-failure";
+      RestartSec = 5;
     };
   };
 

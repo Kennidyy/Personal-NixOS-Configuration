@@ -406,10 +406,11 @@ reverse tunnel over the dedicated Ethernet link. The secondary PC runs a
 fullscreen, view-only TigerVNC client in Sway on HDMI (landscape), with its laptop panel
 disabled. No additional inbound firewall port is required.
 
-After activating the updated configurations, run `rmv` in Fish on the main PC.
-It starts the virtual display and SSH tunnel on the main PC, then starts the
-fullscreen viewer on the secondary PC's dedicated VT (/dev/tty2). Press Super+Shift+E on
-the secondary to exit the viewer.
+After activating the updated configurations, the secondary PC starts the
+fullscreen viewer on its dedicated VT (/dev/tty2) at boot. The main PC starts
+the virtual display and SSH tunnel when the graphical session starts. Press
+Super+Shift+E on the secondary to exit the viewer. The viewer restarts after
+an unexpected failure.
 
 The viewer can also be started manually on the secondary PC from its local
 text console:

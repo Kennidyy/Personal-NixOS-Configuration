@@ -31,7 +31,9 @@
         ./appearance/fonts.nix
         ./appearance/cursor.nix
         ./services/remote-monitor.nix
+        ./services/roblox-rmb-cursor-fix.nix
         ./services/secondary-storage.nix
+        ./services/deskdive.nix
       ];
       home.stateVersion = "26.11";
     };

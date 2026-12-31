@@ -2,20 +2,20 @@ hl.monitor({
     output   = "eDP-1",
     mode     = "1920x1080@60",
     position = "0x0",
-    scale    = 5/6,
+    scale    = 1,
 })
 
 hl.monitor({
     output   = "HDMI-A-1",
     mode     = "1920x1080@74.97",
-    position = "2304x0",
-    scale    = 5/6,
+    position = "1920x0",
+    scale    = 1,
 })
 
 hl.monitor({
     output   = "REMOTE-1",
     mode     = "1360x768@60",
-    position = "4608x0",
+    position = "3840x0",
     scale    = 0.8,
 })
 
@@ -180,6 +180,18 @@ hl.device({
 
 local mainMod = "SUPER"
 
+local toggleTheme = [[
+    interface=/org/gnome/desktop/interface
+    if [ "$(dconf read "$interface/color-scheme")" = "'prefer-dark'" ]; then
+        dconf write "$interface/gtk-theme" "'Adwaita'" &&
+        dconf write "$interface/color-scheme" "'prefer-light'"
+    else
+        dconf write "$interface/gtk-theme" "'Adwaita-dark'" &&
+        dconf write "$interface/color-scheme" "'prefer-dark'"
+    fi
+]]
+
+hl.bind(mainMod .. " + BackSpace", hl.dsp.exec_cmd(toggleTheme))
 hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
 local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
 
